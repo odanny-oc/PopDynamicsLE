@@ -1,18 +1,22 @@
+from typing import Callable, Literal
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.animation import FuncAnimation
 
 
 class Lattice_site():
-    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: np.ndarray, hop: np.ndarray, dissapation: np.ndarray, noise: np.ndarray = np.zeros(1)):
-        """
-        Lattice model for population movement.
+    """
+    Lattice model for population movement.
 
-        Takes initial positions and velocity field configurations, and evolves them to requested time by Langevin equation derived from the Keldysh formulism of the Bose-Hubbard model
-        """
-        self.energy = energy 
+    Takes initial positions and velocity field configurations, and evolves them to requested time by Langevin equation derived from the Keldysh formulism of the Bose-Hubbard model
+    """
+
+
+    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[np.ndarray], hop: Callable[np.ndarray], dissapation: np.ndarray, noise: np.ndarray):
         self.pos = positions 
+        self.energy = energy(self.pos)
         self.vel = velocities 
-        self.hop = hop
+        self.hop = hop(self.pos)
         self.dv = np.zeros_like(velocities)
         self.diss = dissapation
         self.noise = noise
@@ -27,16 +31,47 @@ class Lattice_site():
         steps = int(time / dt)
 
         for n in range(steps):
-            for ind in range(len(self.pos)):
-                dV[ind] = (((self.energy[ind] * self.pos[ind]) + (self.hop[(ind+1) % self.lat_points, ind] * self.pos[(ind+1) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.pos[(ind - 1) % self.lat_points]) - self.diss[ind] * self.vel[ind]) * dt - (self.hop[(ind+1) % self.lat_points, ind] * self.dv[(ind+1) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.dv[(ind-1) % self.lat_points]))/(2 + self.energy[ind])
+            dV = ((self.energy * self.pos) + (self.hop @ self.pos) - self.diss * self.vel) * dt + (self.hop @ self.dv) /(2 + self.energy)
 
             self.dv = dV.copy()
             self.vel += self.dv
+
+            # Add stochastic noise
+            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points)
+
             self.pos += self.vel * dt
+
+            # Normalise amount of intramigration, later adding birth and death to change the population
+            self.pos /= sum(self.pos)
 
 
     def plot(self, ax: plt.axes.Axes):
 
         pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
 
+        ax.set_xlabel(r"X $\sum_i X_i(t) = $" + f"{sum(self.pos):.2f}")
+        ax.set_ylabel(r"Y")
+
         ax.imshow(pos_lat)
+
+
+    def animate_lattice(self, time : float = 100, dt: float = 0.01):
+
+        steps = int(time/dt)
+        
+        fig, ax = plt.subplots()
+
+        ax.set_title(f"{self.lat_points} Sites, Time = {time}")
+
+        def update_data(frame):
+                self.plot(ax=ax)
+                self.evolve(dt, dt)
+
+        ani = FuncAnimation(
+                fig=fig,
+                func=update_data,
+                frames = steps,
+                interval = 40,
+                )
+
+        return fig, ani
