@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib as matplotlib
 
 
 class Lattice_site():
@@ -35,7 +36,7 @@ class Lattice_site():
             self.pos += self.vel * dt
 
 
-    def plot(self, ax: plt.axes.Axes):
+    def plot(self, ax: matplotlib.axes.Axes):
 
         pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
 
