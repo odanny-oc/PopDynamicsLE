@@ -12,8 +12,9 @@ class Lattice_site():
     """
 
 
-    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[np.ndarray], hop: Callable[np.ndarray], dissapation: np.ndarray, noise: np.ndarray):
-        self.pos = positions 
+    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[[np.ndarray]], hop: Callable[[np.ndarray]], dissapation: np.ndarray, noise: np.ndarray):
+
+        self.pos = positions
         self.energy = energy(self.pos)
         self.vel = velocities 
         self.hop = hop(self.pos)
@@ -31,7 +32,7 @@ class Lattice_site():
         steps = int(time / dt)
 
         for n in range(steps):
-            dV = ((self.energy * self.pos) + (self.hop @ self.pos) - self.diss * self.vel) * dt + (self.hop @ self.dv) /(2 + self.energy)
+            dV = (((self.energy * self.pos) + (self.hop @ self.pos) - self.diss * self.vel) * dt + (self.hop @ self.dv)) /(2 + self.energy)
 
             self.dv = dV.copy()
             self.vel += self.dv
@@ -55,7 +56,7 @@ class Lattice_site():
         ax.imshow(pos_lat)
 
 
-    def animate_lattice(self, time : float = 100, dt: float = 0.01):
+    def animate_lattice(self, time : float = 100, dt: float = 0.01, method: Callable | None = None):
 
         steps = int(time/dt)
         
@@ -63,9 +64,11 @@ class Lattice_site():
 
         ax.set_title(f"{self.lat_points} Sites, Time = {time}")
 
-        def update_data(frame):
+        method = method if method is not None else self.evolve
+
+        def update_data(frame, method: Callable = method):
                 self.plot(ax=ax)
-                self.evolve(dt, dt)
+                method(dt, dt)
 
         ani = FuncAnimation(
                 fig=fig,
@@ -75,3 +78,37 @@ class Lattice_site():
                 )
 
         return fig, ani
+
+
+    def _test_evolve(self, time: float, dt: float = 0.01):
+        dV = self.dv.copy()
+        self.time = time
+
+        steps = int(time / dt)
+
+        for n in range(steps):
+            for ind in range(len(self.pos)):
+                dV[ind] = (((self.energy[ind] * self.pos[ind])
+                  # Vertical Hopping Pos
+                  + (self.hop[(ind+1) % self.lat_points, ind] * self.pos[(ind + self.lat_size) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.pos[(ind - self.lat_size) % self.lat_points])
+                  # Horizontal Hopping Pos
+                  + (self.hop[ind, (ind+1) % self.lat_points] * self.pos[(ind+1) % self.lat_points] + self.hop[ind, (ind-1) % self.lat_points] * self.pos[(ind - 1) % self.lat_points])
+                  # Dissapation
+                  - self.diss[ind] * self.vel[ind]) * dt
+                  # Vertical Hopping Acc
+                  + (self.hop[(ind+1) % self.lat_points, ind] * self.dv[(ind + self.lat_size) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.dv[(ind - self.lat_size) % self.lat_points])
+                  # Horizontal Hopping Acc
+                  + (self.hop[ind, (ind+1) % self.lat_points] * self.dv[(ind+1) % self.lat_points] + self.hop[ind, (ind-1) % self.lat_points] * self.dv[(ind - 1) % self.lat_points])
+                 )/(2 + self.energy[ind])
+
+
+            self.dv = dV.copy()
+            self.vel += self.dv
+
+            # Add stochastic noise
+            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points)
+
+            self.pos += self.vel * dt
+
+            # Normalise amount of intramigration, later adding birth and death to change the population
+            self.pos /= sum(self.pos)
