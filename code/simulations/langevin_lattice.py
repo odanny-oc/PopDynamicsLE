@@ -1,46 +1,29 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
+from kftpopdynamics.lattice_class import Lattice_site
 
 np.random.seed(40)
 
+# Number ** of lattice sites, must be a square number
 
-class Lattice_site():
-    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: np.ndarray, hop: np.ndarray, dissapation: np.ndarray, noise: np.ndarray = np.zeros(1)):
-        """
-        Lattice model for population movement.
+L = 20**2
+J = 0.5
 
-        Takes initial positions and velocity field configurations, and evolves them to requested time by Langevin equation derived from the Keldysh formulism of the Bose-Hubbard model
-        """
-        self.energy = energy 
-        self.pos = positions 
-        self.vel = velocities 
-        self.hop = hop
-        self.dv = np.zeros_like(V)
-        self.diss = dissapation
-        self.noise = noise
+# Hopping matrix
+J_hop = J*(np.ones((L,L)) - np.eye(L))
 
-        self.lat_size = int(np.sqrt(len(self.pos)))
-        self.lat_points = len(self.pos)
+# Intial random field configurations
+X = np.random.rand(L)
 
-    def evolve(self, time: float, dt: float = 0.01):
-        X = self.pos.copy()
-        dV = self.dv.copy()
-        self.time = time
+# Intial random velocity field configurations
+V = np.zeros_like(X)
 
-        steps = int(time / dt)
+# Per site energy offset
+energy = np.random.default_rng().random(L)
 
-        for n in range(steps):
-            for ind in range(len(self.pos)):
-                dV[ind] = (((self.energy[ind] * self.pos[ind]) + (self.hop[(ind+1) % self.lat_points, ind] * self.pos[(ind+1) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.pos[(ind - 1) % self.lat_points]) - self.diss[ind] * self.vel[ind]) * dt - (self.hop[(ind+1) % self.lat_points, ind] * self.dv[(ind+1) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.dv[(ind-1) % self.lat_points]))/(2 + self.energy[ind])
+# Per site dissapation 
+diss = np.random.default_rng().random(L)
+diss = np.zeros_like(X)
 
-            self.dv = dV.copy()
-            self.vel += self.dv
-            self.pos += self.vel * dt
-
-
-    def plot(self, ax: plt.axes.Axes):
-
-        pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
-
-        ax.imshow(pos_lat)
+lattice = Lattice_site(positions=X, velocities=V, energy=energy, hop=J_hop, dissapation=diss)
