@@ -4,10 +4,6 @@ from kftpopdynamics.lattice_class import Lattice_site
 
 class Test_Lattice(Lattice_site):
 
-    def __init__(self, base: Lattice_site, extra=None):
-            super().__init__(base.x, y=base.y)
-            self.extra = extra
-
 
     def _evolve_by_index(self, time: float, dt: float = 0.01):
         dV = self.dv.copy()
@@ -168,4 +164,3 @@ class Test_Lattice(Lattice_site):
             self.vel = Y_new[N:]
 
             t += dt
-

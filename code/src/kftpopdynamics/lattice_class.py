@@ -17,8 +17,8 @@ class Lattice_site():
 
         self.pos = positions
         self.vel = velocities 
-        self._energy_fn = energy
-        self._hop_fn = hop
+        self.energy = energy
+        self.hop = hop
         self.dv = np.zeros_like(velocities)
         self.diss = dissapation
         self.noise = noise
@@ -30,8 +30,9 @@ class Lattice_site():
         self.lat_size = int(np.sqrt(len(self.pos)))
         self.lat_points = len(self.pos)
 
-        # Cache for matrix calculation
-        self._cache = {}
+        if self._static:
+            self.M = self.matrix()
+            self.M2 = self.M @ self.M
         
 
     def _eval(self, f):
@@ -40,8 +41,8 @@ class Lattice_site():
 
     def matrix(self, pos=None):
         pos = self.pos if pos is None else pos
-        E = self._eval(self._energy_fn)
-        H = self._eval(self._hop_fn)
+        E = self._eval(self.energy)
+        H = self._eval(self.hop)
         return -(H + np.diag(E + self.chemical_pot))
 
 
@@ -49,13 +50,10 @@ class Lattice_site():
         steps = int(time / dt)
         noise_amp = np.sqrt(2 * self.noise * dt)
 
-        if self._static:
-            M = self.matrix()
-            M2 = M @ M
 
         for _ in range(steps):
             if self._static:
-                force = - M2 @ self.pos - self.diss * (M @ self.vel)
+                force = - self.M2 @ self.pos - self.diss * (self.M @ self.vel)
 
             else:
                 M = self.matrix()
@@ -88,9 +86,16 @@ class Lattice_site():
 
         method = method if method is not None else self.evolve
 
+        im = ax.imshow(self.pos.reshape(self.lat_size, self.lat_size))
+        ax.set_ylabel("Y")
+
         def update_data(frame, method: Callable = method):
-                self.plot(ax=ax)
-                method(dt, dt)
+            method(dt, dt)
+            im.set_data(self.pos.reshape(self.lat_size, self.lat_size))
+            im.autoscale()
+            ax.set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
+            return im,
+
 
         ani = FuncAnimation(
                 fig=fig,
