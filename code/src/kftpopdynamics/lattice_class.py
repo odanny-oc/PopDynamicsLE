@@ -5,6 +5,7 @@ from matplotlib.animation import FuncAnimation
 
 
 class Lattice_site():
+
     """
     Lattice model for population movement.
 
@@ -12,56 +13,72 @@ class Lattice_site():
     """
 
 
-    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[[np.ndarray]], hop: Callable[[np.ndarray]], chemical_pot: float, dissapation: np.ndarray, noise: np.ndarray):
+    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[[np.ndarray], np.ndarray] | np.ndarray, hop: Callable[[np.ndarray], np.ndarray] | np.ndarray, chemical_pot: float, dissapation: np.ndarray, noise: np.ndarray):
 
         self.pos = positions
-        self.energy = energy(self.pos)
         self.vel = velocities 
-        self.hop = hop(self.pos)
+        self._energy_fn = energy
+        self._hop_fn = hop
         self.dv = np.zeros_like(velocities)
         self.diss = dissapation
         self.noise = noise
         self.chemical_pot = chemical_pot
 
+        # Check if energy is a function on X
+        self._static = not (callable(energy) or callable(hop))
+
         self.lat_size = int(np.sqrt(len(self.pos)))
         self.lat_points = len(self.pos)
 
-        self.matrix = - ( self.chemical_pot * (np.diag(np.ones_like(self.energy))) + self.hop + np.diag(self.energy))
+        # Cache for matrix calculation
+        self._cache = {}
+        
+
+    def _eval(self, f):
+        return f(self.pos) if callable(f) else f
 
 
-    def evolve(self, time: float, dt: float = 0.01):
-        dV = self.dv.copy()
-        self.time = time
+    def matrix(self, pos=None):
+        pos = self.pos if pos is None else pos
+        E = self._eval(self._energy_fn)
+        H = self._eval(self._hop_fn)
+        return -(H + np.diag(E + self.chemical_pot))
 
+
+    def evolve(self, time, dt=0.01):
         steps = int(time / dt)
+        noise_amp = np.sqrt(2 * self.noise * dt)
 
-        for n in range(steps):
-            dV = (( self.chemical_pot**2 * (self.energy + self.chemical_pot) * self.pos + self.chemical_pot**2 * (self.hop @ self.pos) - self.diss * self.vel) * dt - (self.hop @ self.dv)) /(self.energy - self.chemical_pot)
+        if self._static:
+            M = self.matrix()
+            M2 = M @ M
 
-            self.dv = dV.copy()
-            self.vel += self.dv
+        for _ in range(steps):
+            if self._static:
+                force = - M2 @ self.pos - self.diss * (M @ self.vel)
 
-            # Add stochastic noise
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points)
+            else:
+                M = self.matrix()
+                # delta_inverse = np.linalg.inv(self.matrix(self.pos + ))
+                force = - M @ (M @ self.pos) - self.diss * (M @ self.vel)
 
+            self.vel += force * dt
+            self.vel += noise_amp * np.random.normal(size=self.lat_points)
             self.pos += self.vel * dt
-
-            # Normalise amount of intramigration, later adding birth and death to change the population
-            # self.pos /= sum(self.pos)
 
 
     def plot(self, ax: plt.axes.Axes):
 
         pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
 
-        ax.set_xlabel(r"$\sum_i X_i = $" + f"{1/2 * sum(self.pos):.2f}")
+        ax.set_xlabel(r"$\sum_i X_i = $" + f"{sum(self.pos):.2f}")
 
         ax.set_ylabel(r"Y")
 
         ax.imshow(pos_lat)
 
 
-    def animate_lattice(self, time : float = 100, dt: float = 0.01, method: Callable | None = None):
+    def animate_lattice(self, time : float = 10, dt: float = 0.01, method: Callable | None = None):
 
         steps = int(time/dt)
         
@@ -83,54 +100,3 @@ class Lattice_site():
                 )
 
         return fig, ani
-
-
-    def _test_evolve(self, time: float, dt: float = 0.01):
-        dV = self.dv.copy()
-        self.time = time
-
-        steps = int(time / dt)
-
-        for n in range(steps):
-            for ind in range(len(self.pos)):
-                dV[ind] = (((self.energy[ind] * self.pos[ind])
-                  # Vertical Hopping Pos
-                  + (self.hop[(ind+1) % self.lat_points, ind] * self.pos[(ind + self.lat_size) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.pos[(ind - self.lat_size) % self.lat_points])
-                  # Horizontal Hopping Pos
-                  + (self.hop[ind, (ind+1) % self.lat_points] * self.pos[(ind+1) % self.lat_points] + self.hop[ind, (ind-1) % self.lat_points] * self.pos[(ind - 1) % self.lat_points])
-                  # Dissapation
-                  - self.diss[ind] * self.vel[ind]) * dt
-                  # Vertical Hopping Acc
-                  + (self.hop[(ind+1) % self.lat_points, ind] * self.dv[(ind + self.lat_size) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.dv[(ind - self.lat_size) % self.lat_points])
-                  # Horizontal Hopping Acc
-                  + (self.hop[ind, (ind+1) % self.lat_points] * self.dv[(ind+1) % self.lat_points] + self.hop[ind, (ind-1) % self.lat_points] * self.dv[(ind - 1) % self.lat_points])
-                 )/(2 + self.energy[ind])
-
-
-            self.dv = dV.copy()
-            self.vel += self.dv
-
-            # Add stochastic noise
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points)
-
-            self.pos += self.vel * dt
-
-            # Normalise amount of intramigration, later adding birth and death to change the population
-            self.pos /= sum(self.pos)
-
-    def _evolve_mat(self, time: float, dt: float = 0.01):
-        dV = self.dv.copy()
-        self.time = time
-
-        steps = int(time / dt)
-
-        for n in range(steps):
-            dV = - (self.matrix @ (self.matrix @ self.pos) - self.diss * self.matrix @ self.vel) * dt
-
-            self.dv = dV.copy()
-            self.vel += self.dv
-
-            # Add stochastic noise
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points)
-
-            self.pos += self.vel * dt
