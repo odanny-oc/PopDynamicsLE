@@ -12,7 +12,7 @@ class Lattice_site():
     """
 
 
-    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[[np.ndarray]], hop: Callable[[np.ndarray]], dissapation: np.ndarray, noise: np.ndarray):
+    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[[np.ndarray]], hop: Callable[[np.ndarray]], chemical_pot: float, dissapation: np.ndarray, noise: np.ndarray):
 
         self.pos = positions
         self.energy = energy(self.pos)
@@ -21,9 +21,13 @@ class Lattice_site():
         self.dv = np.zeros_like(velocities)
         self.diss = dissapation
         self.noise = noise
+        self.chemical_pot = chemical_pot
 
         self.lat_size = int(np.sqrt(len(self.pos)))
         self.lat_points = len(self.pos)
+
+        self.matrix = - ( self.chemical_pot * (np.diag(np.ones_like(self.energy))) + self.hop + np.diag(self.energy))
+
 
     def evolve(self, time: float, dt: float = 0.01):
         dV = self.dv.copy()
@@ -32,25 +36,26 @@ class Lattice_site():
         steps = int(time / dt)
 
         for n in range(steps):
-            dV = (((self.energy * self.pos) + (self.hop @ self.pos) - self.diss * self.vel) * dt + (self.hop @ self.dv)) /(2 + self.energy)
+            dV = (( self.chemical_pot**2 * (self.energy + self.chemical_pot) * self.pos + self.chemical_pot**2 * (self.hop @ self.pos) - self.diss * self.vel) * dt - (self.hop @ self.dv)) /(self.energy - self.chemical_pot)
 
             self.dv = dV.copy()
             self.vel += self.dv
 
             # Add stochastic noise
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points)
+            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points)
 
             self.pos += self.vel * dt
 
             # Normalise amount of intramigration, later adding birth and death to change the population
-            self.pos /= sum(self.pos)
+            # self.pos /= sum(self.pos)
 
 
     def plot(self, ax: plt.axes.Axes):
 
         pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
 
-        ax.set_xlabel(r"X $\sum_i X_i(t) = $" + f"{sum(self.pos):.2f}")
+        ax.set_xlabel(r"$\sum_i X_i = $" + f"{1/2 * sum(self.pos):.2f}")
+
         ax.set_ylabel(r"Y")
 
         ax.imshow(pos_lat)
@@ -112,3 +117,20 @@ class Lattice_site():
 
             # Normalise amount of intramigration, later adding birth and death to change the population
             self.pos /= sum(self.pos)
+
+    def _evolve_mat(self, time: float, dt: float = 0.01):
+        dV = self.dv.copy()
+        self.time = time
+
+        steps = int(time / dt)
+
+        for n in range(steps):
+            dV = - (self.matrix @ (self.matrix @ self.pos) - self.diss * self.matrix @ self.vel) * dt
+
+            self.dv = dV.copy()
+            self.vel += self.dv
+
+            # Add stochastic noise
+            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points)
+
+            self.pos += self.vel * dt
