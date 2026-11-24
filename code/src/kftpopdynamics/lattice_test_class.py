@@ -1,4 +1,6 @@
+from typing import Callable
 import numpy as np
+import scipy
 from kftpopdynamics.lattice_class import Lattice_site
 
 
@@ -66,92 +68,89 @@ class Test_Lattice(Lattice_site):
             so we get V(t+dt) so we can deduce X(t+dt)
         """
         
-        N = self.lat_points
-        A = -self.hop - np.eye(N) @ self.energy
-        zero_matrix = np.zeros_like(A)
-        M = np.block([[zero_matrix, np.eye(N)], # Build the matrix
-                      [-A**2, -A @ self.diss]])
-        exp_dt = expm(M * dt) # Derive the exponential of the matrix
+
+        exp_dt = self.exp
+
         steps = int(time / dt)
         
         for n in range (steps):
             
             Y_t = np.concatenate([self.pos, self.vel])
             Y_tdt = exp_dt @ Y_t
-            Y_tdt = np.reshape(Y_tdt, (2,N))
+            Y_tdt = np.reshape(Y_tdt, (2,self.lat_points))
             self.vel = Y_tdt[1]
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(N) # Add stochastic noise
-            self.pos += self.vel * dt
+            dv = np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points) # Add stochastic noise
+            self.vel += dv
+            self.pos = Y_tdt[0] + dv * dt
 
 
 
-    def evolve_exact_corrected_byAI(self, time: float, dt: float = 0.01):
+    def evolve_exact_with_noise(self, time: float, dt: float = 0.01):
 
         """
         Exact time evolution of the linear Langevin equation:
 
             dX = V dt
-            dV = (-A² X - A @ diss @ V) dt + sqrt(2D) dW
+            dV = (-A^2 X - A @ diss @ V) dt + sqrt(2D) dW
 
         The stochastic evolution is integrated exactly over each
         time step using the Van Loan method.
         """
 
+        # Time evolution
+        t = 0.0
+
         N = self.lat_points
 
-        # 1. Construct matrix A
-        A = -self.hop - np.diag(self.energy)
-
-        # 2. Construct dynamical matrix M
+        # Construct dynamical matrix M
         I = np.eye(N)
         Z = np.zeros((N, N))
+        Z2 = np.zeros((2*N, 2*N))
 
         M = np.block([
             [Z, I],
-            [-A @ A, -A @ self.diss]
+            [-self.M2, -self.M @ np.diag(self.diss)]
         ])
 
-        # 3. Noise matrix G
+        # Noise matrix G
         D = self.noise
         G = np.vstack([
             Z,
             np.sqrt(2 * D) * I
         ])
 
-        # 4. Covariance matrix for the continuous noise
+        # Covariance matrix for the continuous noise
         C = G @ G.T
 
-        # 5. Time evolution
-        t = 0.0
+        # Matrix exponential
+        self.block_matrix = np.block([
+            [M, C],
+            [Z2, -M.T]
+        ])
+
 
         while t < time:
 
-            # 6. Matrix exponential
-            B = np.block([
-                [M, C],
-                [Z, -M.T]
-            ])
-
-            E = expm(B * dt)
+            E = scipy.linalg.expm(self.block_matrix * dt)
 
             # Transition matrix
-            Phi = E[:2*N, :2*N]
+            Phi = E[:2*self.lat_points, :2*self.lat_points]
 
             # Covariance of integrated noise
-            S = E[:2*N, 2*N:]
+            S = E[:2*self.lat_points, 2*self.lat_points:]
             Q = S @ Phi.T
 
             # Numerical symmetrization
             Q = (Q + Q.T) / 2
 
-            # 7. Generate Gaussian noise with covariance Q
+            # Generate Gaussian noise with covariance Q
             eigenvalues, eigenvectors = np.linalg.eigh(Q)
 
             Q_sqrt = eigenvectors @ np.diag(
                 np.sqrt(np.maximum(eigenvalues, 0))
             )
 
-            eta = Q_sqrt @ np.random.normal(size=2*N)
+            eta = Q_sqrt @ np.random.normal(size=2*self.lat_points)
 
             # 8. Build initial state
             Y = np.concatenate([self.pos, self.vel])
@@ -160,7 +159,7 @@ class Test_Lattice(Lattice_site):
             Y_new = Phi @ Y + eta
 
             # 10. Extract position and velocity
-            self.pos = Y_new[:N]
-            self.vel = Y_new[N:]
+            self.pos = Y_new[:self.lat_points]
+            self.vel = Y_new[self.lat_points:]
 
             t += dt

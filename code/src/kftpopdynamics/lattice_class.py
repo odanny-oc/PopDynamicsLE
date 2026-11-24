@@ -2,6 +2,7 @@ from typing import Callable, Literal
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
+import scipy
 
 
 class Lattice_site():
@@ -34,6 +35,13 @@ class Lattice_site():
             self.M = self.matrix()
             self.M2 = self.M @ self.M
         
+
+            N = self.lat_points
+            A = self.M
+            zero_matrix = np.zeros_like(A)
+            self.block_matrix = np.block([[zero_matrix, np.eye(N)], # Build the matrix
+                          [-A @ A, -A @ np.diag(self.diss)]])
+            self.exp =  scipy.linalg.expm(self.block_matrix * 0.01) # Derive the exponential of the matrix
 
     def _eval(self, f):
         return f(self.pos) if callable(f) else f
@@ -87,6 +95,7 @@ class Lattice_site():
         method = method if method is not None else self.evolve
 
         im = ax.imshow(self.pos.reshape(self.lat_size, self.lat_size))
+        cbar = fig.colorbar(im, ax=ax, label="X")
         ax.set_ylabel("Y")
 
         def update_data(frame, method: Callable = method):
