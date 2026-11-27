@@ -1,79 +1,116 @@
 from typing import Callable, Literal
+from warnings import warn
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 import scipy
 
 
-class Lattice_site():
-
+class Lattice_site:
     """
     Lattice model for population movement.
 
-    Takes initial positions and velocity field configurations, and evolves them to requested time by Langevin equation derived from the Keldysh formulism of the Bose-Hubbard model
+    Takes initial lattice field and velocity field configurations, and evolves them to requested time by Langevin equation derived from the Keldysh formulism of the Bose-Hubbard model
+
+    ------------------------------------------------------------------------------------
+    Inputs:
+        positions: ndarray      Initial states of the lattice fields.
+
+        velocities: ndarray     Initial velocities of the lattice fields.
+
+        energy: ndarray         Energy profile of lattice. Offset for each lattice point.
+
+        hop: ndarray            Hopping matrix for lattice. (Symmetric nearest neighbour).
+
+        chemical_pot: float     Chemical potential of the system
+
+        dissapation: ndarray    Dissapation per lattice site
+
+        noise: float            Stength of stochastic white noise
+        
+    ------------------------------------------------------------------------------------
     """
 
-
-    def __init__(self, positions: np.ndarray, velocities: np.ndarray, energy: Callable[[np.ndarray], np.ndarray] | np.ndarray, hop: Callable[[np.ndarray], np.ndarray] | np.ndarray, chemical_pot: float, dissapation: np.ndarray, noise: np.ndarray):
+    def __init__(
+        self,
+        positions: np.ndarray,
+        velocities: np.ndarray,
+        energy: np.ndarray,
+        hop: np.ndarray,
+        chemical_pot: float,
+        dissapation: np.ndarray,
+        noise: np.ndarray,
+    ):
 
         self.pos = positions
-        self.vel = velocities 
+        self.vel = velocities
         self.energy = energy
         self.hop = hop
-        self.dv = np.zeros_like(velocities)
         self.diss = dissapation
         self.noise = noise
         self.chemical_pot = chemical_pot
 
-        # Check if energy is a function on X
-        self._static = not (callable(energy) or callable(hop))
+        # Initialised with no acceleration
+        self.dv = np.zeros_like(velocities)
+
+        # Check that the energy matrix is positive definite (number of nearest neighbours * J > - mu - epsilon_max)
+        check = -4 * np.max(self.hop) - np.max(self.energy) - self.chemical_pot
+
+        if check < 0:
+            warn("Energy matrix is not positive definite. Check values of J, E, and mu")
 
         self.lat_size = int(np.sqrt(len(self.pos)))
         self.lat_points = len(self.pos)
 
-        if self._static:
-            self.M = self.matrix()
-            self.M2 = self.M @ self.M
-        
-
-            N = self.lat_points
-            A = self.M
-            zero_matrix = np.zeros_like(A)
-            self.block_matrix = np.block([[zero_matrix, np.eye(N)], # Build the matrix
-                          [-A @ A, -A @ np.diag(self.diss)]])
-            self.exp =  scipy.linalg.expm(self.block_matrix * 0.01) # Derive the exponential of the matrix
-
-    def _eval(self, f):
-        return f(self.pos) if callable(f) else f
+        self.M = self.matrix()
+        self.M2 = self.M @ self.M
 
 
     def matrix(self, pos=None):
+        """
+        Define energy matrix
+        """
         pos = self.pos if pos is None else pos
-        E = self._eval(self.energy)
-        H = self._eval(self.hop)
+        E = self.energy
+        H = self.hop
         return -(H + np.diag(E + self.chemical_pot))
 
 
-    def evolve(self, time, dt=0.01):
+    def evolve(self, time: float, dt: float = 0.01):
+        """
+        Evolve every field at once with matrix equation
+        -----------------------------------------------
+            X'' = - A^2 X - A Gamma X' + A Sigma(t)  
+        -----------------------------------------------
+        with Euler implicit method.
+        
+        time: float         Time to evolve to.
+        dt: float           Time step to evolve in.
+
+        """
+
+
         steps = int(time / dt)
+        # Noise amplitude based on <sigma sigma> = 2T delta(t-t')
         noise_amp = np.sqrt(2 * self.noise * dt)
 
 
+        # Evolution loop
         for _ in range(steps):
-            if self._static:
-                force = - self.M2 @ self.pos - self.diss * (self.M @ self.vel)
-
-            else:
-                M = self.matrix()
-                # delta_inverse = np.linalg.inv(self.matrix(self.pos + ))
-                force = - M @ (M @ self.pos) - self.diss * (M @ self.vel)
+            force = (
+                -self.M2 @ self.pos
+                - self.M @ (self.diss * self.vel)
+                + self.M @ (noise_amp * np.random.normal(size=self.lat_points))
+            )
 
             self.vel += force * dt
-            self.vel += noise_amp * np.random.normal(size=self.lat_points)
             self.pos += self.vel * dt
 
 
     def plot(self, ax: plt.axes.Axes):
+        """
+        Plot position on L x L lattice grid
+        """
 
         pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
 
@@ -81,13 +118,49 @@ class Lattice_site():
 
         ax.set_ylabel(r"Y")
 
-        ax.imshow(pos_lat)
+        ax.imshow(pos_lat, origin="lower")
 
 
-    def animate_lattice(self, time : float = 10, dt: float = 0.01, method: Callable | None = None):
+    def energy_profile(
+        self, ax: plt.axes.Axes, mode: Literal["imshow", "contour"] = "contour"
+    ):
+        """
+        Plot energy landscape on L x L position grid like mountain map.
+        """
 
-        steps = int(time/dt)
-        
+        energy_lat = self.energy.reshape(self.lat_size, self.lat_size)
+
+        ax.set_xlabel(r"$X$")
+
+        ax.set_ylabel(r"$Y$")
+
+        if mode == "imshow":
+            im = ax.imshow(energy_lat, origin="lower")
+            cbar = ax.figure.colorbar(im, ax=ax, label="E")
+
+        elif mode == "contour":
+            step = max(self.energy) / 10
+            cont = ax.contourf(
+                energy_lat, levels=np.arange(min(self.energy), max(self.energy), step),
+                edgecolors = 'k',
+                linewidth = 0.01,
+                cmap = "afmhot"
+            )
+            ax.set_aspect("equal")
+            cbar = ax.figure.colorbar(cont, ax=ax, label="E")
+
+        ax.set_title("Energy profile of lattice (Landscape)")
+
+
+    def animate_lattice(
+        self, time: float = 10, dt: float = 0.01, method: Callable | None = None
+    ):
+        """
+        Animate lattice position from initial to time passed.
+        """
+
+        steps = int(time / dt)
+
         fig, ax = plt.subplots()
 
         ax.set_title(f"{self.lat_points} Sites, Time = {time}")
@@ -103,14 +176,13 @@ class Lattice_site():
             im.set_data(self.pos.reshape(self.lat_size, self.lat_size))
             im.autoscale()
             ax.set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
-            return im,
-
+            return (im,)
 
         ani = FuncAnimation(
-                fig=fig,
-                func=update_data,
-                frames = steps,
-                interval = 40,
-                )
+            fig=fig,
+            func=update_data,
+            frames=steps,
+            interval=40,
+        )
 
         return fig, ani
