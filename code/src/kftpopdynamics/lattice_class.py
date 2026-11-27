@@ -57,7 +57,11 @@ class Lattice_site:
         check = -4 * np.max(self.hop) - np.max(self.energy) - self.chemical_pot
 
         if check < 0:
-            warn("Energy matrix is not positive definite. Check values of J, E, and mu")
+            warn(f"""
+                 Energy matrix is not positive definite. Check values of J, E, and mu. \n
+                 -4J - E - mu > 0 \n
+                 -4 {np.max(self.hop)} - {np.max(self.energy)} - {self.chemical_pot} = {-4 * np.max(self.hop) - np.max(self.energy) - self.chemical_pot}
+                 """)
 
         self.lat_size = int(np.sqrt(len(self.pos)))
         self.lat_points = len(self.pos)
