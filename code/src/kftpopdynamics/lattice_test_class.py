@@ -1,10 +1,56 @@
 from typing import Callable
+import matplotlib.pyplot as plt
 import numpy as np
 import scipy
 from kftpopdynamics.lattice_class import Lattice_site
+from matplotlib.animation import FuncAnimation
 
 
 class Test_Lattice(Lattice_site):
+
+
+    def _abs_animate_lattice(
+        self, time: float = 10, dt: float = 0.01, method: Callable | None = None
+    ):
+        """
+        Animate lattice position from initial to time passed of X and |X|.
+        """
+
+        steps = int(time / dt)
+
+        fig, ax = plt.subplots(1, 2, figsize=(15,8))
+
+        ax[0].set_title(f"{self.lat_points} Sites, Time = {time}")
+        ax[1].set_title(f"{self.lat_points} Sites, Time = {time}, Magnitude of X")
+
+        method = method if method is not None else self.evolve
+
+        im = ax[0].imshow(self.pos.reshape(self.lat_size, self.lat_size), origin='lower')
+        im1 = ax[1].imshow(abs(self.pos).reshape(self.lat_size, self.lat_size), origin='lower')
+        cbar = fig.colorbar(im, ax=ax[0], label="X")
+        cbar = fig.colorbar(im1, ax=ax[1], label="|X|")
+        ax[0].set_ylabel("Y")
+        ax[1].set_ylabel("Y")
+
+
+        def update_data(frame, method: Callable = method):
+            method(dt, dt)
+            im.set_data(self.pos.reshape(self.lat_size, self.lat_size))
+            im.autoscale()
+            im1.set_data(abs(self.pos).reshape(self.lat_size, self.lat_size))
+            im1.autoscale()
+            ax[0].set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
+            ax[1].set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(self.pos).sum():.2f}")
+            return (im, im1)
+
+        ani = FuncAnimation(
+            fig=fig,
+            func=update_data,
+            frames=steps,
+            interval=40,
+        )
+
+        return fig, ani
 
 
     def _evolve_by_index(self, time: float, dt: float = 0.01):

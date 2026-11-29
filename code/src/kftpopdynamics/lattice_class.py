@@ -36,15 +36,17 @@ class Lattice_site:
         positions: np.ndarray,
         velocities: np.ndarray,
         energy: np.ndarray,
-        hop: np.ndarray,
+        hop: float,
         chemical_pot: float,
         dissapation: np.ndarray,
-        noise: np.ndarray,
+        noise: float,
+        boundary_conditions: Literal["PBC", "OBC"] = "OBC",
     ):
 
         self.pos = positions
         self.vel = velocities
         self.energy = energy
+        self.bc = boundary_conditions
         self.hop = hop
         self.diss = dissapation
         self.noise = noise
@@ -53,21 +55,47 @@ class Lattice_site:
         # Initialised with no acceleration
         self.dv = np.zeros_like(velocities)
 
+
+        self.lat_size = int(np.sqrt(len(self.pos)))
+        self.lat_points = len(self.pos)
+
+        self.hop_mat = self.hopping_matrix()
+
+        self.M = self.matrix()
+        self.M2 = self.M @ self.M
+
+        self.time_series =[]
+        self.dt = 0
+
+
         # Check that the energy matrix is positive definite (number of nearest neighbours * J > - mu - epsilon_max)
-        check = -4 * np.max(self.hop) - np.max(self.energy) - self.chemical_pot
+        check = -4 * np.max(self.hop_mat) - np.max(self.energy) - self.chemical_pot
+
 
         if check < 0:
             warn(f"""
                  Energy matrix is not positive definite. Check values of J, E, and mu. \n
                  -4J - E - mu > 0 \n
-                 -4 {np.max(self.hop)} - {np.max(self.energy)} - {self.chemical_pot} = {-4 * np.max(self.hop) - np.max(self.energy) - self.chemical_pot}
+                 -4 {np.max(self.hop_mat)} - {np.max(self.energy)} - {self.chemical_pot} = {-4 * np.max(self.hop_mat) - np.max(self.energy) - self.chemical_pot}
                  """)
 
-        self.lat_size = int(np.sqrt(len(self.pos)))
-        self.lat_points = len(self.pos)
 
-        self.M = self.matrix()
-        self.M2 = self.M @ self.M
+    def hopping_matrix(self) -> np.ndarray:
+        """
+        Construct hopping matrix based on boundary conditions
+        """
+        if self.bc == "PBC":
+            pbc = True
+        else:
+            pbc = False
+
+        L = self.lat_size
+        J = self.hop
+
+        hop_1d = lambda m: np.eye(m, k=1) + np.eye(m, k=-1) + (
+            (np.eye(m, k=m - 1) + np.eye(m, k=-(m - 1))) if (pbc and m > 2) else 0
+        )
+        return J * (np.kron(np.eye(L), hop_1d(L)) + np.kron(hop_1d(L), np.eye(L)))
 
 
     def matrix(self, pos=None):
@@ -76,23 +104,29 @@ class Lattice_site:
         """
         pos = self.pos if pos is None else pos
         E = self.energy
-        H = self.hop
+        H = self.hop_mat
         return -(H + np.diag(E + self.chemical_pot))
 
 
     def evolve(self, time: float, dt: float = 0.01):
+
         """
         Evolve every field at once with matrix equation
         -----------------------------------------------
             X'' = - A^2 X - A Gamma X' + A Sigma(t)  
         -----------------------------------------------
-        with Euler implicit method.
+        with the Euler semi-implicit method.
         
         time: float         Time to evolve to.
         dt: float           Time step to evolve in.
 
         """
 
+        # Reset time series list if dt has changed
+        if dt != self.dt:
+            self.time_series = []
+
+        self.dt = dt
 
         steps = int(time / dt)
         # Noise amplitude based on <sigma sigma> = 2T delta(t-t')
@@ -101,6 +135,9 @@ class Lattice_site:
 
         # Evolution loop
         for _ in range(steps):
+
+            self.time_series.append(self.pos.copy())
+
             force = (
                 -self.M2 @ self.pos
                 - self.M @ (self.diss * self.vel)
@@ -126,7 +163,7 @@ class Lattice_site:
 
 
     def energy_profile(
-        self, ax: plt.axes.Axes, mode: Literal["imshow", "contour"] = "contour"
+            self, ax: plt.axes.Axes, contour_lines : int = 10, mode: Literal["imshow", "contour"] = "contour"
     ):
         """
         Plot energy landscape on L x L position grid like mountain map.
@@ -139,16 +176,16 @@ class Lattice_site:
         ax.set_ylabel(r"$Y$")
 
         if mode == "imshow":
-            im = ax.imshow(energy_lat, origin="lower")
+            im = ax.imshow(energy_lat, origin="lower", cmap="afmhot_r")
             cbar = ax.figure.colorbar(im, ax=ax, label="E")
 
         elif mode == "contour":
-            step = max(self.energy) / 10
+            step = max(self.energy) / contour_lines
             cont = ax.contourf(
                 energy_lat, levels=np.arange(min(self.energy), max(self.energy), step),
                 edgecolors = 'k',
                 linewidth = 0.01,
-                cmap = "afmhot"
+                cmap = "afmhot_r"
             )
             ax.set_aspect("equal")
             cbar = ax.figure.colorbar(cont, ax=ax, label="E")
@@ -171,7 +208,7 @@ class Lattice_site:
 
         method = method if method is not None else self.evolve
 
-        im = ax.imshow(self.pos.reshape(self.lat_size, self.lat_size))
+        im = ax.imshow(self.pos.reshape(self.lat_size, self.lat_size), origin='lower')
         cbar = fig.colorbar(im, ax=ax, label="X")
         ax.set_ylabel("Y")
 
