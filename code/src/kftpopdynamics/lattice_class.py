@@ -227,3 +227,56 @@ class Lattice_site:
         )
 
         return fig, ani
+
+    def animate_lattice_sum(
+        self, time: float = 10, dt: float = 0.01, method: Callable | None = None
+    ):
+        """
+        Animate lattice position from initial to time passed.
+        """
+
+        steps = int(time / dt)
+
+        fig, (ax_lat, ax_sum) = plt.subplots(nrows = 1, ncols = 2)
+
+        ax_lat.set_title(f"{self.lat_points} Sites, Time = {time}")
+        ax_sum.set_title(f"{self.lat_points} Sites, Time = {time}")
+
+        method = method if method is not None else self.evolve
+
+        im = ax_lat.imshow(self.pos.reshape(self.lat_size, self.lat_size), origin='lower')
+        cbar = fig.colorbar(im, ax=ax_lat, label="X")
+        ax_lat.set_ylabel("Y")
+        
+        
+        times = [0]
+        sums = [self.pos.sum()]
+        (line,) = ax_sum.plot(times, sums)
+        #ax_sum.set_xlim(0, time)
+        ax_sum.set_xlabel('t')
+        ax_sum.set_ylabel(r"$\sum_i X_i$")
+        ax_sum.set_title("Sum evolution")
+        ax_sum.grid(True)
+        
+
+        def update_data(frame, method: Callable = method):
+            method(dt, dt)
+            im.set_data(self.pos.reshape(self.lat_size, self.lat_size))
+            im.autoscale()
+            ax.set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
+
+            times.append((frame+1)*dt)
+            sums.append(self.pos.sum())
+            line.set_data(times, sums)
+            
+            return (im,) (line,)
+
+        ani = FuncAnimation(
+            fig=fig,
+            func=update_data,
+            frames=steps,
+            interval=40,
+        )
+
+        return fig, ani
+        
