@@ -1,0 +1,127 @@
+\documentclass[12pt]{beamer}
+\usetheme{durham}
+\usepackage{mathtools}
+\usepackage[normalem]{ulem}
+\usepackage{multicol}
+\usepackage{physics}
+\usepackage{amssymb} %maths stuff%
+\usepackage{esint} %for integrals
+\setcounter{tocdepth}{4} %subsubsections in toc
+\setlength{\parindent}{0pt} %no indent
+% \usepackage[nameinlink, noabbrev]{cleveref} %refs
+% \usepackage[hidelinks]{hyperref}" ,
+% \usepackage[nottoc]{tocbibind}
+\usepackage{tikz} %old figures package
+\usepackage{pythonhighlight} % insert python code \begin{python}
+\hfuzz=16pt
+% \usepackage{siunitx} %for tables
+\usepackage{import}
+\usepackage{caption}
+\usepackage[dvipsnames]{xcolor} %for coloured text
+\usepackage{subcaption} %for subfigures
+\usepackage{pstool}
+\usepackage{xifthen}
+\usepackage{pdfpages}
+\usepackage{transparent}
+\usepackage{graphicx}
+\usepackage{scalefnt}
+\usepackage[inkscapelatex=false]{svg}
+\usepackage{wrapfig}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\geometry{paperwidth=16cm,paperheight=9cm}
+\usepackage{array}
+\usepackage{movie15}
+\usepackage{subfiles}
+\usepackage[utf8]{inputenc}
+\usepackage[
+backend=biber,
+style=science,
+citestyle=numeric-comp,
+sorting=none,
+maxbibnames=1,
+giveninits=true
+]{biblatex}
+\AtEveryBibitem{\clearfield{urlyear}\clearfield{urlmonth}\clearfield{url}}
+\bibliography{./references.bib}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\insertframenumber}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamercolor{item}{fg=red}
+\usefonttheme[onlymath]{serif}
+
+%\renewcommand{\figurename}{fig} %allows custom figure numbering
+\renewcommand{\tablename}{Table}
+
+%
+\makeatletter
+\def\smallunderbrace#1{\mathop{\vtop{\m@th\ialign{##\crcr
+   $\hfil\displaystyle{#1}\hfil$\crcr
+   \noalign{\kern3\p@\nointerlineskip} %creates \smallunderbrace command
+   \tiny\upbracefill\crcr\noalign{\kern3\p@}}}}\limits}
+\makeatother
+%
+
+\captionsetup[figure]{labelformat=empty}
+
+\graphicspath{{./images/}}
+
+\usepackage{fancybox}
+\usepackage{empheq}
+\usepackage{tcolorbox} %Boxes for theorems and definitions
+\tcbuselibrary{theorems}
+
+\newtcbtheorem[number within=section]{mydef}{}%
+{colback=White!20,colframe=Theme_Color!90!black,fonttitle=\bfseries}{def}
+
+\newcommand{\beamereq}[2]{%
+\begin{mydef*}{#1}
+#2
+\end{mydef*}}
+
+\renewcommand{\maketitle}{
+    \begingroup
+        \setbeamertemplate{footline}{}
+        \begin{frame}
+            \titlepage
+        \end{frame}
+    \endgroup
+}
+
+\newcommand{\flowchart}[1]{%
+  \begin{center}
+    \ifnum#1=1 \alert{The Classical Limit} \else The Classical Limit \fi
+    \\ $\downarrow$ \\
+    \ifnum#1=2 \alert{The Langevin Equation} \else The Langevin Equation \fi
+    \\ $\downarrow$ \\
+    \ifnum#1=3 \alert{The Fokker--Planck Equation} \else The Fokker--Planck Equation \fi
+    \\ $\downarrow$ \\
+    \ifnum#1=4 \alert{Population Dynamics} \else Population Dynamics \fi
+  \end{center}
+}
+
+
+\title{Lattice Population Dynamics}
+
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{date}{fg=white}
+% \addtobeamertemplate{title background}{\pgfsetfillopacity{0.7}}{\pgfsetfillopacity{1}}
+\author{
+    O. Daniel O'Carroll \& Ja\"im\'e Fran\c{c}ois}
+\date{\today}
+\institute[]{Institut Polytechnique de Paris}
+\begin{document}
+\maketitle
+
+\subfile{./daniel_oc.tex}
+\subfile{./jamie_francois.tex}
+% \subfile{./appendix.tex}
+
+\begin{frame}{References}
+    \printbibliography
+\end{frame}
+
+
+\end{document}
