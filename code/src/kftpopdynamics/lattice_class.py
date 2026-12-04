@@ -4,6 +4,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 import scipy
+import scipy.linalg
+from scipy.linalg import expm
 
 
 class Lattice_site:
@@ -33,6 +35,7 @@ class Lattice_site:
 
     def __init__(
         self,
+        dt: float,
         positions: np.ndarray,
         velocities: np.ndarray,
         energy: np.ndarray,
@@ -65,7 +68,7 @@ class Lattice_site:
         self.M2 = self.M @ self.M
 
         self.time_series =[]
-        self.dt = 0
+        self.dt = dt
 
 
         # Check that the energy matrix is positive definite (number of nearest neighbours * J > - mu - epsilon_max)
@@ -78,6 +81,29 @@ class Lattice_site:
                  -4J - E - mu > 0 \n
                  -4 {np.max(self.hop_mat)} - {np.max(self.energy)} - {self.chemical_pot} = {-4 * np.max(self.hop_mat) - np.max(self.energy) - self.chemical_pot}
                  """)
+        self._build_exact_matrix()   # prepare the matrix once for evolve_exact_with_noise
+    
+    def _build_exact_matrix(self):
+        """Compute the exponential of the matrix with the noise once : for the evolve_exact_with_noise"""
+        N = self.lat_points
+        n = 2 * N
+        I = np.eye(N)
+        Z = np.zeros((N, N))
+    
+        A = np.block([[Z, I],
+                      [-self.M2, -self.M @ np.diag(self.diss)]])
+        G = np.vstack([Z, np.sqrt(2 * self.noise) * self.M])
+    
+        B = np.block([[A, G @ G.T],
+                      [np.zeros((n, n)), -A.T]])
+        E = expm(B * self.dt)
+    
+        self.Phi = E[:n, :n]
+        Q = E[:n, n:] @ self.Phi.T
+        Q = (Q + Q.T) / 2
+    
+        w, V = np.linalg.eigh(Q)
+        self.Q_sqrt = V * np.sqrt(np.maximum(w, 0))
 
 
     def hopping_matrix(self) -> np.ndarray:
@@ -269,7 +295,7 @@ class Lattice_site:
             sums.append(self.pos.sum())
             line.set_data(times, sums)
             
-            return (im,) (line,)
+            return (im,), (line,)
 
         ani = FuncAnimation(
             fig=fig,
