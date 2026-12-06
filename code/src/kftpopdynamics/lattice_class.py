@@ -81,29 +81,65 @@ class Lattice_site:
                  -4J - E - mu > 0 \n
                  -4 {np.max(self.hop_mat)} - {np.max(self.energy)} - {self.chemical_pot} = {-4 * np.max(self.hop_mat) - np.max(self.energy) - self.chemical_pot}
                  """)
+
         self._build_exact_matrix()   # prepare the matrix once for evolve_exact_with_noise
     
+
     def _build_exact_matrix(self):
-        """Compute the exponential of the matrix with the noise once : for the evolve_exact_with_noise"""
+
+        """
+        Compute the exponential of the matrix with the noise once : for the evolve_exact_with_noise Van Loan method
+
+        Defining the 2N vector:
+        Y = (X V)
+
+        we use the evolution scheme to derive
+
+        ------------------
+        dY = A Y dt + G dW 
+        ------------------
+
+        with <dW dW^T> = I dt, with I the N x N identity as dW is a N-vector and G a 2N x N matrix.
+        
+        A = [0, I]
+             [-M^2, -M Gamma]
+
+        G = [0]
+             [sqrt{2 * noise} * M]]
+
+        It's easily seen how this reduces to our original equation.
+        """
+
         N = self.lat_points
         n = 2 * N
+
+        # Identity and zero matrix
         I = np.eye(N)
         Z = np.zeros((N, N))
     
+
+        # Matrices of original equation
         A = np.block([[Z, I],
                       [-self.M2, -self.M @ np.diag(self.diss)]])
+
+
         G = np.vstack([Z, np.sqrt(2 * self.noise) * self.M])
     
+        # Block Matrix for solution
         B = np.block([[A, G @ G.T],
                       [np.zeros((n, n)), -A.T]])
+
         E = expm(B * self.dt)
     
+        # Van Loan method
         self.Phi = E[:n, :n]
         Q = E[:n, n:] @ self.Phi.T
         Q = (Q + Q.T) / 2
     
         w, V = np.linalg.eigh(Q)
         self.Q_sqrt = V * np.sqrt(np.maximum(w, 0))
+
+        self.noise_van_loan = np.random.normal(size=(n))
 
 
     def hopping_matrix(self) -> np.ndarray:
@@ -132,6 +168,20 @@ class Lattice_site:
         E = self.energy
         H = self.hop_mat
         return -(H + np.diag(E + self.chemical_pot))
+
+        
+    def evolve_exact_with_noise(self, time: float, dt = None ):
+
+        """
+        Exact evolver using the Van Loan method
+        """
+
+        N = self.lat_points
+        for _ in range(int(time / self.dt)):
+            self.time_series.append(self.pos.copy())
+            Y = np.concatenate([self.pos, self.vel])
+            Y = self.Phi @ Y + self.Q_sqrt @ self.noise_van_loan
+            self.pos, self.vel = Y[:N], Y[N:]
 
 
     def evolve(self, time: float, dt: float = 0.01):
@@ -167,10 +217,9 @@ class Lattice_site:
             force = (
                 -self.M2 @ self.pos
                 - self.M @ (self.diss * self.vel)
-                + self.M @ (noise_amp * np.random.normal(size=self.lat_points))
             )
 
-            self.vel += force * dt
+            self.vel += force * dt + self.M @ (noise_amp * np.random.normal(size=self.lat_points))
             self.pos += self.vel * dt
 
 
@@ -234,15 +283,15 @@ class Lattice_site:
 
         method = method if method is not None else self.evolve
 
-        im = ax.imshow(self.pos.reshape(self.lat_size, self.lat_size), origin='lower')
+        im = ax.imshow(abs(self.pos).reshape(self.lat_size, self.lat_size), origin='lower')
         cbar = fig.colorbar(im, ax=ax, label="X")
         ax.set_ylabel("Y")
 
         def update_data(frame, method: Callable = method):
             method(dt, dt)
-            im.set_data(self.pos.reshape(self.lat_size, self.lat_size))
+            im.set_data(abs(self.pos).reshape(self.lat_size, self.lat_size))
             im.autoscale()
-            ax.set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
+            ax.set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(self.pos).sum():.2f}")
             return (im,)
 
         ani = FuncAnimation(
@@ -306,4 +355,3 @@ class Lattice_site:
         )
 
         return fig, ani
-        

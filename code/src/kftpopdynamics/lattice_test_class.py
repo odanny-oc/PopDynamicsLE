@@ -294,13 +294,3 @@ class Test_Lattice(Lattice_site):
             dv = np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points) # Add stochastic noise
             self.vel += dv
             self.pos = Y_tdt[0] + dv * dt
-
-
-
-    def evolve_exact_with_noise(self, time: float, dt=None):
-        N = self.lat_points
-        for _ in range(int(round(time / self.dt))):
-            self.time_series.append(self.pos.copy())
-            Y = np.concatenate([self.pos, self.vel])
-            Y = self.Phi @ Y + self.Q_sqrt @ np.random.normal(size=2 * N)
-            self.pos, self.vel = Y[:N], Y[N:]
