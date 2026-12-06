@@ -14,14 +14,16 @@ class Test_Lattice(Lattice_site):
     def _mul_evolve(self, pos: np.ndarray, time: float, dt: float, noise: np.ndarray):
 
         """
-        Evolve every field at once with matrix equation
+        Evolve scheme not tied to lattice state. Evolves every field at once with matrix equation
         -----------------------------------------------
             X'' = - A^2 X - A Gamma X' + A Sigma(t)  
         -----------------------------------------------
         with the Euler semi-implicit method.
         
+        pos: np.ndarray     Initial condition of the lattice
         time: float         Time to evolve to.
         dt: float           Time step to evolve in.
+        noise: np.ndarray   Noise for each time step 
 
         """
 
@@ -54,7 +56,7 @@ class Test_Lattice(Lattice_site):
 
 
     def _mul_animations(
-        self, time: float = 10, dt: float | np.ndarray = 0.01, method: Callable | None = None
+        self, time: float = 10, dt: float | np.ndarray = 0.01, method: Callable | None = None, return_sim = False
         ):
         """
         Animate multiple lattice position with different dt
@@ -69,30 +71,41 @@ class Test_Lattice(Lattice_site):
             dt = [dt]
 
 
-        # Find max dt to animate each system together
+        # Find max dt to animate each system together and min dt to create noise matrix
         max_dt = dt.max()
+        min_dt = dt.min()
 
+        # Animate in largest number of timestep to evolve all the systems together
         steps = int(time/max_dt)
 
+        # Create same initial position for all dts to be tested
         sims = [self.pos.copy() for _ in dt]
+
+        # Initialise lists for simulation
 
         sim_final = []
         sim_times = []
         sim_sums = []
+
+        # Initialise lists for animations
+
         ims = []
         axs = []
         lines =[]
 
-        noise = np.random.normal(size=(self.lat_size, int(time / dt.min())))
-        print(noise.shape)
+        # Construct noise matrix of the size of the largest step size (smallest dt) to be sampled at different rates for each dt
+        noise = np.random.normal(size=(int(time / min_dt), self.lat_points))
         
         method = method if method is not None else self._mul_evolve
 
-        fig, axes = plt.subplots(nrows = sim_number, ncols = 2, figsize = (15, 8 * sim_number), squeeze=False)
+        # Figure, rows and size
+        fig, axes = plt.subplots(nrows = sim_number, ncols = 2, figsize = (10, 5 * sim_number), squeeze=False)
 
 
+        # Simulation Loop
         for i, (sim, time_step) in enumerate(zip(sims, dt)):
 
+            # Set which plot to draw on
             ax_lat, ax_sum = axes[i, 0], axes[i, 1]
 
             ax_lat.set_title(f"{self.lat_points} Sites, Time = {time}, Time step = {time_step}")
@@ -102,14 +115,17 @@ class Test_Lattice(Lattice_site):
             cbar = fig.colorbar(im, ax=ax_lat, label="X")
             ax_lat.set_ylabel("Y")
             
-            
-            sim_f = method(sim, time, time_step, noise[::int(time / time_step)])
+
+            # Evolve system, noise sliced to number of steps
+            sim_f = method(sim, time, time_step, noise[::int(time_step / min_dt)])
 
 
+            # Track the sum of X over time
             times = np.arange(len(sim_f)) * time_step
             sums = [abs(i).sum() for i in sim_f]
             (line,) = ax_sum.plot(times[0], sums[0])
 
+            # Plot settings
             ax_sum.set_xlim(0, time)
             ax_sum.set_ylim(0, 1.5 * sums[0])
 
@@ -119,10 +135,12 @@ class Test_Lattice(Lattice_site):
             ax_sum.grid(True)
             
 
+            # Append everything to respective lists
             sim_final.append(sim_f); ims.append(im); axs.append((ax_lat, ax_sum)); lines.append(line); sim_times.append(times); sim_sums.append(sums)
             
 
         def update_data(frame, method: Callable = method):
+            # Slices each list to time step based on the frame
             for sim, im, ax, line, sums, times, time_step in zip(sim_final, ims, axs, lines, sim_sums, sim_times, dt):
                 index = frame * int(max_dt / time_step)
                 im.set_data(abs(sim[index]).reshape(self.lat_size, self.lat_size))
@@ -141,7 +159,13 @@ class Test_Lattice(Lattice_site):
             interval=40,
         )
 
-        return fig, ani
+
+        if return_sim:
+            return fig, ani, sim_final
+
+
+        else:
+            return fig, ani
 
 
     def _abs_animate_lattice_sum(
