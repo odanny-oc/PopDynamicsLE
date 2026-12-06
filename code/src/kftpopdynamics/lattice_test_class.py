@@ -4,6 +4,8 @@ import numpy as np
 import scipy
 from kftpopdynamics.lattice_class import Lattice_site
 from matplotlib.animation import FuncAnimation
+import scipy.linalg
+from scipy.linalg import expm
 
 
 class Test_Lattice(Lattice_site):
@@ -265,87 +267,16 @@ class Test_Lattice(Lattice_site):
             Y_tdt = exp_dt @ Y_t
             Y_tdt = np.reshape(Y_tdt, (2,self.lat_points))
             self.vel = Y_tdt[1]
-            dv = np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points) # Add stochastic noise
+            dv = np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points) # Add stochastic noise
             self.vel += dv
             self.pos = Y_tdt[0] + dv * dt
 
 
 
-    def evolve_exact_with_noise(self, time: float, dt: float = 0.01):
-
-        """
-        Exact time evolution of the linear Langevin equation:
-
-            dX = V dt
-            dV = (-A^2 X - A @ diss @ V) dt + sqrt(2D) dW
-
-        The stochastic evolution is integrated exactly over each
-        time step using the Van Loan method.
-        """
-
-        # Time evolution
-        t = 0.0
-
+    def evolve_exact_with_noise(self, time: float, dt=None):
         N = self.lat_points
-
-        # Construct dynamical matrix M
-        I = np.eye(N)
-        Z = np.zeros((N, N))
-        Z2 = np.zeros((2*N, 2*N))
-
-        M = np.block([
-            [Z, I],
-            [-self.M2, -self.M @ np.diag(self.diss)]
-        ])
-
-        # Noise matrix G
-        D = self.noise
-        G = np.vstack([
-            Z,
-            np.sqrt(2 * D) * I
-        ])
-
-        # Covariance matrix for the continuous noise
-        C = G @ G.T
-
-        # Matrix exponential
-        self.block_matrix = np.block([
-            [M, C],
-            [Z2, -M.T]
-        ])
-
-
-        while t < time:
-
-            E = scipy.linalg.expm(self.block_matrix * dt)
-
-            # Transition matrix
-            Phi = E[:2*self.lat_points, :2*self.lat_points]
-
-            # Covariance of integrated noise
-            S = E[:2*self.lat_points, 2*self.lat_points:]
-            Q = S @ Phi.T
-
-            # Numerical symmetrization
-            Q = (Q + Q.T) / 2
-
-            # Generate Gaussian noise with covariance Q
-            eigenvalues, eigenvectors = np.linalg.eigh(Q)
-
-            Q_sqrt = eigenvectors @ np.diag(
-                np.sqrt(np.maximum(eigenvalues, 0))
-            )
-
-            eta = Q_sqrt @ np.random.normal(size=2*self.lat_points)
-
-            # 8. Build initial state
+        for _ in range(int(round(time / self.dt))):
+            self.time_series.append(self.pos.copy())
             Y = np.concatenate([self.pos, self.vel])
-
-            # 9. Exact stochastic update
-            Y_new = Phi @ Y + eta
-
-            # 10. Extract position and velocity
-            self.pos = Y_new[:self.lat_points]
-            self.vel = Y_new[self.lat_points:]
-
-            t += dt
+            Y = self.Phi @ Y + self.Q_sqrt @ np.random.normal(size=2 * N)
+            self.pos, self.vel = Y[:N], Y[N:]
