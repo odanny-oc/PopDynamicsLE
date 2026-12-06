@@ -9,6 +9,139 @@ from matplotlib.animation import FuncAnimation
 class Test_Lattice(Lattice_site):
 
 
+    def _mul_evolve(self, pos: np.ndarray, time: float, dt: float, noise: np.ndarray):
+
+        """
+        Evolve every field at once with matrix equation
+        -----------------------------------------------
+            X'' = - A^2 X - A Gamma X' + A Sigma(t)  
+        -----------------------------------------------
+        with the Euler semi-implicit method.
+        
+        time: float         Time to evolve to.
+        dt: float           Time step to evolve in.
+
+        """
+
+
+        steps = int(time / dt)
+
+        # Noise amplitude based on <sigma sigma> = 2T delta(t-t')
+        noise_amp = np.sqrt(2 * self.noise * dt)
+
+        vel = np.zeros_like(pos)
+
+        time_series = [pos]
+
+
+        # Evolution loop
+        for i in range(steps):
+
+            force = (
+                -self.M2 @ pos 
+                - self.M @ (self.diss * vel)
+                
+            )
+
+            vel += force * dt + self.M @ (noise_amp * noise[i])
+            pos += vel * dt
+            time_series.append(pos.copy())
+
+        return time_series
+
+
+
+    def _mul_animations(
+        self, time: float = 10, dt: float | np.ndarray = 0.01, method: Callable | None = None
+        ):
+        """
+        Animate multiple lattice position with different dt
+        """
+
+        # If dt is an array creates sim number
+        if type(dt) == np.ndarray:
+            sim_number = len(dt)
+
+        else:
+            sim_number = 1
+            dt = [dt]
+
+
+        # Find max dt to animate each system together
+        max_dt = dt.max()
+
+        steps = int(time/max_dt)
+
+        sims = [self.pos.copy() for _ in dt]
+
+        sim_final = []
+        sim_times = []
+        sim_sums = []
+        ims = []
+        axs = []
+        lines =[]
+
+        noise = np.random.normal(size=(self.lat_size, int(time / dt.min())))
+        print(noise.shape)
+        
+        method = method if method is not None else self._mul_evolve
+
+        fig, axes = plt.subplots(nrows = sim_number, ncols = 2, figsize = (15, 8 * sim_number), squeeze=False)
+
+
+        for i, (sim, time_step) in enumerate(zip(sims, dt)):
+
+            ax_lat, ax_sum = axes[i, 0], axes[i, 1]
+
+            ax_lat.set_title(f"{self.lat_points} Sites, Time = {time}, Time step = {time_step}")
+            ax_sum.set_title(f"{self.lat_points} Sites, Time = {time}, Time step = {time_step}")
+
+            im = ax_lat.imshow(abs(sim).reshape(self.lat_size, self.lat_size), origin='lower')
+            cbar = fig.colorbar(im, ax=ax_lat, label="X")
+            ax_lat.set_ylabel("Y")
+            
+            
+            sim_f = method(sim, time, time_step, noise[::int(time / time_step)])
+
+
+            times = np.arange(len(sim_f)) * time_step
+            sums = [abs(i).sum() for i in sim_f]
+            (line,) = ax_sum.plot(times[0], sums[0])
+
+            ax_sum.set_xlim(0, time)
+            ax_sum.set_ylim(0, 1.5 * sums[0])
+
+            ax_sum.set_xlabel('t')
+            ax_sum.set_ylabel(r"$\sum_i |X_i|$")
+            ax_sum.set_title("Sum evolution")
+            ax_sum.grid(True)
+            
+
+            sim_final.append(sim_f); ims.append(im); axs.append((ax_lat, ax_sum)); lines.append(line); sim_times.append(times); sim_sums.append(sums)
+            
+
+        def update_data(frame, method: Callable = method):
+            for sim, im, ax, line, sums, times, time_step in zip(sim_final, ims, axs, lines, sim_sums, sim_times, dt):
+                index = frame * int(max_dt / time_step)
+                im.set_data(abs(sim[index]).reshape(self.lat_size, self.lat_size))
+                im.autoscale()
+                ax[0].set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(sim[index]).sum():.2f}")
+
+                line.set_data(times[:index], sums[:index])
+        
+            return ims, lines
+
+
+        ani = FuncAnimation(
+            fig=fig,
+            func=update_data,
+            frames=steps,
+            interval=40,
+        )
+
+        return fig, ani
+
+
     def _abs_animate_lattice_sum(
         self, time: float = 10, dt: float = 0.01, method: Callable | None = None
     ):
@@ -32,8 +165,10 @@ class Test_Lattice(Lattice_site):
         times = [0]
         sums = [abs(self.pos).sum()]
         (line,) = ax_sum.plot(times, sums)
+
         ax_sum.set_xlim(0, time)
-        ax_sum.set_ylim(0, 100)
+        ax_sum.set_ylim(0, 1.5 * sums[0])
+
         ax_sum.set_xlabel('t')
         ax_sum.set_ylabel(r"$\sum_i |X_i|$")
         ax_sum.set_title("Sum evolution")
@@ -108,56 +243,6 @@ class Test_Lattice(Lattice_site):
         return fig, ani
 
 
-    def _evolve_by_index(self, time: float, dt: float = 0.01):
-        dV = self.dv.copy()
-        self.time = time
-
-        steps = int(time / dt)
-
-        for n in range(steps):
-            for ind in range(len(self.pos)):
-                dV[ind] = (((self.energy[ind] * self.pos[ind])
-                  # Vertical Hopping Pos
-                  + (self.hop[(ind+1) % self.lat_points, ind] * self.pos[(ind + self.lat_size) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.pos[(ind - self.lat_size) % self.lat_points])
-                  # Horizontal Hopping Pos
-                  + (self.hop[ind, (ind+1) % self.lat_points] * self.pos[(ind+1) % self.lat_points] + self.hop[ind, (ind-1) % self.lat_points] * self.pos[(ind - 1) % self.lat_points])
-                  # Dissapation
-                  - self.diss[ind] * self.vel[ind]) * dt
-                  # Vertical Hopping Acc
-                  + (self.hop[(ind+1) % self.lat_points, ind] * self.dv[(ind + self.lat_size) % self.lat_points] + self.hop[(ind-1) % self.lat_points, ind] * self.dv[(ind - self.lat_size) % self.lat_points])
-                  # Horizontal Hopping Acc
-                  + (self.hop[ind, (ind+1) % self.lat_points] * self.dv[(ind+1) % self.lat_points] + self.hop[ind, (ind-1) % self.lat_points] * self.dv[(ind - 1) % self.lat_points])
-                 )/(2 + self.energy[ind])
-
-
-            self.dv = dV.copy()
-            self.vel += self.dv
-
-            # Add stochastic noise
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(self.lat_points)
-
-            self.pos += self.vel * dt
-
-
-
-    def _evolve_approx_scheme(self, time: float, dt: float = 0.01):
-        dV = self.dv.copy()
-        self.time = time
-
-        steps = int(time / dt)
-
-        for n in range(steps):
-            dV = (( self.chemical_pot**2 * (self.energy + self.chemical_pot) * self.pos + self.chemical_pot**2 * (self.hop @ self.pos) - self.diss * self.vel) * dt - (self.hop @ self.dv)) /(self.energy - self.chemical_pot)
-
-            self.dv = dV.copy()
-            self.vel += self.dv
-
-            # Add stochastic noise
-            self.vel += np.sqrt(2 * self.noise * dt) * np.random.normal(size=self.lat_points)
-
-            self.pos += self.vel * dt
-
-    
     def evolve_exact (self, time: float, dt: float = 0.01):
         """
             The goal is to resolve the Langevin equation :

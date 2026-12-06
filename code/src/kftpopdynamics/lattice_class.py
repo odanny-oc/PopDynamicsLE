@@ -228,6 +228,7 @@ class Lattice_site:
 
         return fig, ani
 
+
     def animate_lattice_sum(
         self, time: float = 10, dt: float = 0.01, method: Callable | None = None
     ):
@@ -269,7 +270,7 @@ class Lattice_site:
             sums.append(self.pos.sum())
             line.set_data(times, sums)
             
-            return (im,) (line,)
+            return (im,), (line,)
 
         ani = FuncAnimation(
             fig=fig,

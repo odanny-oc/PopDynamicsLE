@@ -13,7 +13,7 @@ def track_max(lattice : Lattice_site) -> np.ndarray:
 
     time = np.arange(0, len(lattice.time_series) * dt, dt)
 
-    time_series = np.array([max(enumerate(values), key=lambda item: item[1]) for values in lattice.time_series])
+    time_series = np.array([max(enumerate(abs(values)), key=lambda item: item[1]) for values in lattice.time_series])
 
     indices = time_series[:, 0]
 
