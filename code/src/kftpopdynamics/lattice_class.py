@@ -3,8 +3,10 @@ from warnings import warn
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
+from matplotlib.lines import Line2D
 import scipy
 import scipy.linalg
+import scipy.sparse as sp
 from scipy.linalg import expm
 
 
@@ -72,7 +74,7 @@ class Lattice_site:
 
 
         # Check that the energy matrix is positive definite (number of nearest neighbours * J > - mu - epsilon_max)
-        check = -4 * np.max(self.hop_mat) - np.max(self.energy) - self.chemical_pot
+        check = -4 * self.hop_mat.max() - np.max(self.energy) - self.chemical_pot
 
 
         if check < 0:
@@ -82,8 +84,18 @@ class Lattice_site:
                  -4 {np.max(self.hop_mat)} - {np.max(self.energy)} - {self.chemical_pot} = {-4 * np.max(self.hop_mat) - np.max(self.energy) - self.chemical_pot}
                  """)
 
-        self._build_exact_matrix()   # prepare the matrix once for evolve_exact_with_noise
-    
+
+        self._exact_dt = None
+
+
+    # Prepare block matrix once and only recompute it if dt changes
+    def _ensure_exact(self):
+        if self.dt <= 0:
+            raise ValueError("Set dt > 0 before using the exact propagator")
+        if self._exact_dt != self.dt:
+            self._build_exact_matrix()
+            self._exact_dt = self.dt
+
 
     def _build_exact_matrix(self):
 
@@ -110,6 +122,9 @@ class Lattice_site:
         It's easily seen how this reduces to our original equation.
         """
 
+        M = self.M.toarray()      # new
+        M2 = self.M2.toarray()
+
         N = self.lat_points
         n = 2 * N
 
@@ -120,10 +135,10 @@ class Lattice_site:
 
         # Matrices of original equation
         A = np.block([[Z, I],
-                      [-self.M2, -self.M @ np.diag(self.diss)]])
+                      [-M2, -M @ np.diag(self.diss)]])
 
 
-        G = np.vstack([Z, np.sqrt(2 * self.noise) * self.M])
+        G = np.vstack([Z, np.sqrt(2 * self.noise) * self.M @ np.diag(np.sqrt(self.diss))])
     
         # Block Matrix for solution
         B = np.block([[A, G @ G.T],
@@ -142,32 +157,24 @@ class Lattice_site:
         self.noise_van_loan = np.random.normal(size=(n))
 
 
-    def hopping_matrix(self) -> np.ndarray:
+    def hopping_matrix(self):
         """
         Construct hopping matrix based on boundary conditions
         """
-        if self.bc == "PBC":
-            pbc = True
-        else:
-            pbc = False
 
         L = self.lat_size
-        J = self.hop
-
-        hop_1d = lambda m: np.eye(m, k=1) + np.eye(m, k=-1) + (
-            (np.eye(m, k=m - 1) + np.eye(m, k=-(m - 1))) if (pbc and m > 2) else 0
-        )
-        return J * (np.kron(np.eye(L), hop_1d(L)) + np.kron(hop_1d(L), np.eye(L)))
+        h1 = sp.diags([np.ones(L - 1), np.ones(L - 1)], [1, -1])
+        if self.bc == "PBC" and L > 2:
+            h1 = h1 + sp.diags([np.ones(1), np.ones(1)], [L - 1, -(L - 1)], shape=(L, L))
+        I = sp.identity(L)
+        return (self.hop * (sp.kron(I, h1) + sp.kron(h1, I))).tocsr()
 
 
     def matrix(self, pos=None):
         """
         Define energy matrix
         """
-        pos = self.pos if pos is None else pos
-        E = self.energy
-        H = self.hop_mat
-        return -(H + np.diag(E + self.chemical_pot))
+        return -(self.hop_mat + sp.diags(self.energy + self.chemical_pot)).tocsr()
 
         
     def evolve_exact_with_noise(self, time: float, dt = None ):
@@ -175,6 +182,8 @@ class Lattice_site:
         """
         Exact evolver using the Van Loan method
         """
+
+        self._ensure_exact()
 
         N = self.lat_points
         for _ in range(int(time / self.dt)):
@@ -205,8 +214,8 @@ class Lattice_site:
         self.dt = dt
 
         steps = int(time / dt)
-        # Noise amplitude based on <sigma sigma> = 2T delta(t-t')
-        noise_amp = np.sqrt(2 * self.noise * dt)
+        # Noise amplitude based on <sigma sigma> = 2T gamma delta(t-t')
+        noise_amp = np.sqrt(2 * self.noise * self.diss * dt) 
 
 
         # Evolution loop
@@ -230,11 +239,14 @@ class Lattice_site:
 
         pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
 
-        ax.set_xlabel(r"$\sum_i X_i = $" + f"{sum(self.pos):.2f}")
+        ax.set_xlabel(r"$X$")
 
         ax.set_ylabel(r"Y")
 
         ax.imshow(pos_lat, origin="lower")
+
+        ax.legend(handles=[Line2D([], [], linestyle="none",
+                          label=r"$\sum_i X_i = $" + f"{pos_lat.sum():.2f}")])
 
 
     def energy_profile(
@@ -269,36 +281,49 @@ class Lattice_site:
 
 
     def animate_lattice(
-        self, time: float = 10, dt: float = 0.01, method: Callable | None = None
+        self, time: float = 10, dt: float | None = None, method: Callable | None = None
     ):
         """
         Animate lattice position from initial to time passed.
         """
 
-        steps = int(time / dt)
+        # Lattice Parameters
+        L = self.lat_size
+        time_step = self.dt if dt is None else dt
 
+        method = method if method is not None else self.evolve
+
+        # Empty time series for fresh animation
+        self.time_series = []
+        method(time, time_step)
+
+        abs_values = np.abs(self.time_series).reshape(-1, L , L)
+
+        # Figure
         fig, ax = plt.subplots()
 
         ax.set_title(f"{self.lat_points} Sites, Time = {time}")
 
-        method = method if method is not None else self.evolve
-
-        im = ax.imshow(abs(self.pos).reshape(self.lat_size, self.lat_size), origin='lower')
+        im = ax.imshow(abs_values[0], origin='lower', vmin = 0, vmax = np.percentile(abs_values, 99.5))
         cbar = fig.colorbar(im, ax=ax, label="X")
         ax.set_ylabel("Y")
+        
+        # Playback
+        fps = 25    
+        stride = max(1, int(round( 1 / (fps * time_step))))
+        frame_ids = np.arange(0, len(abs_values), stride)
+
 
         def update_data(frame, method: Callable = method):
-            method(dt, dt)
-            im.set_data(abs(self.pos).reshape(self.lat_size, self.lat_size))
-            im.autoscale()
-            ax.set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(self.pos).sum():.2f}")
+            im.set_data(abs_values[frame])
+            ax.set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(self.time_series[frame]).sum():.2f}")
             return (im,)
 
         ani = FuncAnimation(
             fig=fig,
             func=update_data,
-            frames=steps,
-            interval=40,
+            frames=frame_ids,
+            interval=1000/fps,
         )
 
         return fig, ani
@@ -325,25 +350,27 @@ class Lattice_site:
         ax_lat.set_ylabel("Y")
         
         
-        times = [0]
-        sums = [self.pos.sum()]
-        (line,) = ax_sum.plot(times, sums)
-        #ax_sum.set_xlim(0, time)
+
+        # Empty time series for fresh animation
+        self.time_series = []
+
         ax_sum.set_xlabel('t')
         ax_sum.set_ylabel(r"$\sum_i X_i$")
         ax_sum.set_title("Sum evolution")
         ax_sum.grid(True)
-        
+        method(time, dt)
+
+        times = np.arange(len(self.time_series)*dt, dt)
+        sums = [np.sum(pos) for pos in self.time_series]
+        (line,) = ax_sum.plot(times, sums)
+
 
         def update_data(frame, method: Callable = method):
-            method(dt, dt)
-            im.set_data(self.pos.reshape(self.lat_size, self.lat_size))
+            im.set_data(self.time_series[frame].reshape(self.lat_size, self.lat_size))
             im.autoscale()
             ax.set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
 
-            times.append((frame+1)*dt)
-            sums.append(self.pos.sum())
-            line.set_data(times, sums)
+            line.set_data(times[:frame], sums[:frame])
             
             return (im,), (line,)
 

@@ -1,0 +1,198 @@
+\documentclass[12pt]{article}
+\setcounter{tocdepth}{4} %subsubsections in toc
+\setlength{\parindent}{0pt} %no indent
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage{esint} %for integrals
+\usepackage{amssymb} %maths stuff%
+\usepackage[dvipsnames]{xcolor} %for coloured text
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink, noabbrev]{cleveref}
+%\usepackage[nottoc]{tocbibind}
+\usepackage{tikz} %old figures package
+\usepackage{pythonhighlight} % insert python code \begin{python}
+\hfuzz=16pt
+% \usepackage{siunitx} %for tables
+\usepackage{import}
+\usepackage{caption}
+\usepackage{subcaption} %for subfigures
+\usepackage{pstool}
+\usepackage{xifthen}
+\usepackage{pdfpages}
+\usepackage{transparent}
+\usepackage{graphicx}
+\usepackage{scalefnt}
+\usepackage[inkscapelatex=false]{svg}
+\usepackage{wrapfig}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage[
+    backend=biber,
+    style=numeric-comp, % Numerical citations
+    bibencoding=utf8,
+    sorting=none,       % Citations appear in order of use
+    maxcitenames=10,     
+    maxbibnames=10,     % Truncate to "et al."
+    minbibnames=5,
+    doi=true,           % Includes DOI links
+    url=true            % Includes URLs (replaces unsrturl functionality)
+]{biblatex}
+
+\addbibresource{./references.bib}
+
+\usepackage{sectsty} % Allows customizing section commands
+
+\usepackage{tocloft}
+% Change the font for all Table of Contents entries (sections subsections etc.)
+\allsectionsfont{\normalfont} % Make all sections centered the default font and small caps
+\renewcommand{\cfttoctitlefont}{\normalfont\Large}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+
+% Change the font for page numbers in the Table of Contents
+% \renewcommand{\cftpagefont}{\normalfont\scshape}
+
+\usepackage{fancybox}
+\usepackage{empheq}
+\usepackage{tcolorbox} %Boxes for theorems and definitions
+\tcbuselibrary{theorems}
+
+\newtcbtheorem[number within=section]{mydef}{Definition}%
+{colback=White!50,colframe=Black!80!black,fonttitle=\bfseries}{def}
+
+% Automatically add definitions to the ToC
+\newcommand{\tocdef}[3]{%
+\refstepcounter{subsection}
+\begin{mydef}{#1}{#2}
+    \addcontentsline{toc}{subsection}{\protect\numberline{\ref{def:#2}}#1}
+#3
+\end{mydef}
+}
+
+\usepackage[a4paper, left=20mm, right=20mm,
+top=20mm, bottom=20mm]{geometry}
+
+%\renewcommand{\figurename}{fig} %allows custom figure numbering
+\renewcommand{\tablename}{Table}
+
+\usepackage{fancyhdr} % Custom headers and footers
+\pagestyle{fancyplain} % Makes all pages in the document conform to the custom headers and footers
+\fancyhead{} % No page header - if you want one create it in the same way as the footers below
+
+\usepackage{subfiles}
+
+\fancyfoot[L]{} % Empty left footer
+\fancyfoot[C]{} % Empty center footer
+% \fancyfoot[R]{\thepage} % Page numbering for right footer
+\renewcommand{\headrulewidth}{0pt} % Remove header underlines
+\renewcommand{\footrulewidth}{0pt} % Remove footer underlines
+\setlength{\headheight}{13.6pt} % Customize the height of the header
+
+%
+\makeatletter
+\def\smallunderbrace#1{\mathop{\vtop{\m@th\ialign{##\crcr
+$\hfil\displaystyle{#1}\hfil$\crcr
+\noalign{\kern3\p@\nointerlineskip} %creates \smallunderbrace command
+\tiny\upbracefill\crcr\noalign{\kern3\p@}}}}\limits}
+\makeatother
+%
+\newcommand{\threebythree}[9]{
+\begin{pmatrix}
+{#1} & {#2} & {#3} \\
+{#4} & {#5} & {#6} \\
+{#7} & {#8} & {#9}
+\end{pmatrix}
+}
+
+\newcommand{\twobytwo}[4]{
+\begin{pmatrix}
+{#1} & {#2}\\
+{#3} & {#4}
+\end{pmatrix}
+}
+
+\newcommand{\twobytwoasym}[1]{
+\begin{pmatrix}
+0 & {#1}\\
+-{#1} & 0
+\end{pmatrix}
+}
+
+\newcommand{\sym}[6]{
+\begin{pmatrix}
+{#1} & {#4} & {#5} \\
+{#4} & {#2} & {#6} \\
+{#5} & {#6} & {#3}
+\end{pmatrix}
+}
+
+\newcommand{\antisym}[3]{
+\begin{pmatrix}
+0 & {#1} & {#2} \\
+-{#1} & 0 & {#3} \\
+-{#2} & -{#3} & 0
+\end{pmatrix}
+}
+%
+\newcommand{\ingen}{{\smash{\raisebox{0.5ex}{\scalebox{0.9}{G}}}\mkern -11mu \scalebox{1.5}{\text{I}}}}
+
+%\setcounter{chapter}{1} % Set the chapter counter to 1
+\numberwithin{equation}{section} % Number equations within sections (i.e. 1.1 1.2 2.1 2.2 instead of 1 2 3 4)
+\numberwithin{figure}{section} % Number figures within sections (i.e. 1.1 1.2 2.1 2.2 instead of 1 2 3 4)
+\numberwithin{table}{section} % Number tables within sections (i.e. 1.1 1.2 2.1 2.2 instead of 1 2 3 4)
+
+%
+\newcommand{\horrule}[1]{\rule{\linewidth}{#1}} % Create horizontal rule command with 1 argument of height
+
+%\renewcommand{\bibname}{\scalefont{.7} Bibliography}
+
+\title{%
+\normalfont \normalsize
+\textsc{Hamilton Trust Report} \\ [25pt] % Your university school and/or department name(s)
+\horrule{0.5pt} \\ [0.4cm] % Thin top horizontal rule
+\huge Keldysh Field Theory for Lattice
+Population Dynamics \\ % The assignment title
+\horrule{2pt} \\ [0.5cm] % Thick bottom horizontal rule
+}
+%
+\author{O. Daniel O'Carroll \& J\"ami\'e Fran\c{c}ois \\
+    \small{\href{mailto:oisin.ocarroll@ip-paris.fr}{oisin.ocarroll@ip-paris.fr} \hspace{10pt} \href{mailto:jaime.francois@ip-paris.fr}{jaime.francois@ip-paris.fr}} \\[12pt]
+}
+\date{\normalsize\today}
+\begin{document}
+%\begin{minipage}{\textwidth}
+\maketitle
+\tableofcontents
+%\end{minipage}
+%
+\pagebreak
+\section{Introduction}\label{sec:introduction} % (fold)
+
+\subfile{./sections/01_introduction.tex}
+
+% section Introduction (end)
+\pagebreak
+\section{Bose-Hubbard Model \& Keldysh Rotation}\label{sec:bose_hubbard_model_keldysh_rotation} % (fold)
+
+\subfile{./sections/02_bh_model_keldysh_rotation.tex}
+
+% section Bose-Hubbard Model \& Keldysh Rotation (end)
+\section{The Van Loan Method For Solving The Langevin Equations}\label{sec:the_van_loan_method_for_solving_the_langevin_equations} % (fold)
+
+\subfile{./sections/03_van_loan.tex}
+
+% section The Van Loan Method For Solving The Langevin Equations (end)
+\section{Results}\label{sec:results} % (fold)
+
+
+% section Results (end)
+\pagebreak
+\section{Conclusions}\label{sec:conclusions} % (fold)
+
+\subfile{sections/conclusions}
+
+% section Conclusions (end)
+\pagebreak
+\printbibliography
+\end{document}

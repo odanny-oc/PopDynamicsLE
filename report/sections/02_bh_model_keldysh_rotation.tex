@@ -1,0 +1,114 @@
+\documentclass[../numerical_physics_report.tex]{subfiles}
+\begin{document}
+We begin with defining and describing the principle model, which we will continue to reference in the context of our classical system, the \textit{Bose Hubbard model} \cite{fisher_boson_1989}
+%
+\begin{empheq}[box = \shadowbox*]{align}
+     \hat H = -J\sum_{\langle i,j\rangle} \hat a_{i}^{\dagger}\hat a_{j}
+    + \frac{U}{2}\sum_{i} \hat n_{i}(\hat n_{i}-1)
+    - \mu\sum_{i}\hat n_{i}
+    - \sum_{i}\epsilon_{i}\hat n_{i}.
+    \label{eqbose-hubbard}
+\end{empheq}
+%
+The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the repulsion term, this is typical Coulomb repulsion of same charge particles, $\mu$ the chemical potential, this is the overall energy of the system, and $\epsilon_i$, which is the specific on-site energy. We will see later how these parameters can be interpreted for human migration.\\
+
+By using \textit{coherent states} of the form $\hat{a}\ket{\phi} = \phi\ket{\phi}$ we define $H(\phi, \bar{\phi}) \equiv \bra{\phi} \hat{H} \ket{phi}$ and we define the \textit{Keldysh action} as
+%
+\begin{flalign}
+    S = \int dt\, \left[ \bar{\phi} i\partial_t \phi - H(\phi, \bar{\phi}) \right].
+    \label{eqkeldyshaction}
+\end{flalign}
+%
+This means we have, for the BH model,
+%
+\begin{empheq}[box = \shadowbox*]{align}
+    S[\bar{\phi}, \phi] = \sum_i \int dt \, \left[ \bar{\phi}_i i\partial_t \phi_i + J \sum_{\left\langle p, q \right\rangle} \bar{\phi}_p \phi_q - \dfrac{U}{2} \bar{\phi}_i\phi_i(\bar{\phi}_i\phi_i - 1) - \mu \bar{\phi}_i\phi_i - \epsilon_i \bar{\phi}_i\phi_i\right].
+ \label{eqbosehubbardkeldyshaction}
+\end{empheq}
+%
+The goal to reduce this to a set of classical equations means we must remove the imaginary part as the fields $\phi_i$ are complex in general, and find some way to take a classical limit, removing the quantum effects. This can be done by using a series of tricks to manipulate \cref{eqbosehubbardkeldyshaction} into a from such that the imaginary part can be integrated out in the \textit{partition function}.\\
+
+First, to simplify our model, we take the limit where $U$ goes to zero. Next we decompose each field into its real and imaginary parts
+%
+\begin{flalign}
+    \phi_i(t) = a X_i(t) + i b P_i(t).
+    \label{eqcomplexfielddecomposition}
+\end{flalign}
+%
+This is the Feynman parametrisation \cite{kamenev_field_2011}. Letting the matrix $J$ be symmetric, this results in
+%
+\begin{empheq}[box = \shadowbox*]{align}
+    S[X,P] &= \int dt \big[ 2ab P_i\dot{X}_i + J_{pq}(a^2X_pX_q + b^2 P_p P_q) + (\mu + \epsilon_i)(a^2X^2_i + b^2 P^2_i) \big].
+ \label{eqfinalparameterisedaction}
+\end{empheq}
+%
+To have this in the form of a \textit{Gaussian integral} this implies $ab = \frac{1}{2}$. We then condense our equation by defining the matrix
+%
+\begin{flalign}
+    M = - J - E - \mu \textbf{1} 
+    \label{eqmatrix}
+\end{flalign}
+%
+where $E$ is a diagonal matrix of $\epsilon_i$. This gives our action as
+%
+\begin{flalign}
+    S[X,P] &= \sum_{ijk}\int dt \big[ \dot{X}_k P_k + \dfrac{1}{4a^2} P_i M_{ij} P_j + a^2 X_i M_{ij} X_j \big].
+    \label{eqmatrixaction}
+\end{flalign}
+%
+Looking at the \textit{partition function} with $\tilde{X}_i = a \sqrt{2} X_i$ and $\tilde{P}_i = \frac{1}{a\sqrt{2}} P_i$, we can perform a Gaussian integral and obtain an equivalent action, in terms of only real fields $X_i(t)$.
+        %
+        \begin{flalign}
+            \begin{aligned}
+                Z &= \int D[X, P] e^{-\frac{1}{2} \sum_{ij}\tilde{X}_i M_{ij}\tilde{X}_j} e^{- \frac{1}{2}\sum_{ij} \tilde{P}_i A_{ij} \tilde{P}_j + \sum_k \dot{\tilde{X}}_k \tilde{P}_k},\\
+                Z &=  \int D[X] e^{\frac{1}{2} \dot{\tilde{X}}_i (M^{-1})_{ij} \dot{\tilde{X}}_j - \frac{1}{2} \tilde{X}_i M_{ij}\tilde{X}_j}.
+            \end{aligned}
+            \label{eqbhgaussianintegral}
+        \end{flalign}
+%
+Since the action is identical up to a factor we can drop $a^2$ and our action becomes
+%
+\begin{empheq}[box = \shadowbox*]{align}
+    S[X] = \sum_{ij}\int dt\, [\dot{X}_i (M^{-1})_{ij} \dot{X}_j - X_i M_{ij} X_j].
+ \label{eqfeynmankeldyshaction}
+\end{empheq}
+%
+This is called the \textit{Feynman Keldysh action}.\\
+
+The core concept of \textit{Keldysh field theory} is the idea of a contour. To analyse the system out of equilibrium, you evolve along a closed contour in imaginary time and organise each state on that contour. We can organise the integral into the forward and backward integral with respect to this contour, $X_{\pm}$ with $S[X] = S[X_+] - S[X_-]$. This leads us to the notion of a \textit{Keldysh rotation}
+%
+\begin{flalign}
+    X^{\text{cl}} = \dfrac{1}{2}(X^+ + X^-) \hspace{20pt} X^{\text{q}} = \dfrac{1}{2}(X^+ - X^-),
+    \label{eqkeldyshrotation}
+\end{flalign}
+%
+which breaks the fields up into their \textit{"quantum"} and \textit{"classical"} parts. The classical approximation later will be to take $X^{\text{cl}} \gg X^{\text{q}}$ but in principle the "quantum" part of the field does contribute to the classical effects and will only be discarded to second order. This gives our action as
+%
+\begin{flalign}
+    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j \right] 
+    \label{eqbosehubbardfeynmankeldyshaction}
+\end{flalign}
+%
+By coupling the system to a thermal bath of harmonic oscillators, and taking the classical limit, as outlined in Kamenev Section 3.2 and Section 4.1 \cite{kamenev_field_2011}, we can add a on site dissipative term to the action
+%
+\begin{flalign}
+    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}} \right],
+    \label{eqbosehubbardfeynmankeldyshaction}
+\end{flalign}
+%
+with $\Gamma = \text{diag}(\gamma_i)$ where each site has its own dissipation $\gamma_i$. By following Section 4.1 in Kamenev \cite{kamenev_field_2011}, we perform a \textit{Hubbard-Stratonovich} transformation on \cref{eqbosehubbardfeynmankeldyshaction} for each site with auxiliary field $\xi_i$. By varying the action with respect to the quantum field we get out final equation in the form
+%
+\begin{empheq}[box = \shadowbox*]{align}
+ \ddot{X}^{\text{cl}} = - M^2 X^{\text{cl}} - M \Gamma \dot{X}^{\text{cl}} + M\Sigma(t),
+ \label{eqlangevinequation}
+\end{empheq}
+%
+with $X^{\text{cl}}$ a vector of the 1D field at each point of the lattice. The matrix $\Sigma(t)$ is a diagonal matrix of entries of auxiliary field $\xi_i(t)$ such that 
+%
+\begin{flalign}
+    \left\langle \xi_i(t) \xi_j(t') \right\rangle = 2T \gamma_i \delta_{ij} \delta(t-t').
+    \label{eqwhitenoise}
+\end{flalign}
+%
+This is the definition of white stochastic noise.
+\end{document}

@@ -89,17 +89,23 @@ def temporal_max_average(lattice : Lattice_site, time: float) -> np.ndarray :
     
     return lat_points_temporal_average
 
+
 def _field_distribution_1D (lattice : Lattice_site, time: float, level: int) -> np.ndarray :
     """
-    investigate the distribution in 1D at a certain level of the lattice, vertically or horizontally
+    Investigate the distribution in 1D at a certain level of the lattice, vertically or horizontally
     """
+
     L = lattice.lat_size
     dt = lattice.dt
     time_series = abs(np.asarray(lattice.time_series))
     pos_1D_vertical = []
     pos_1D_horizontal = []
+
+
     for pos_2D in time_series :
         pos_2D = pos_2D.reshape(L,L)
         pos_1D_horizontal.append(pos_2D[level])
         pos_1D_vertical.append(pos_2D.T[level])
+
+
     return pos_1D_horizontal, pos_1D_vertical
