@@ -46,6 +46,7 @@ class Lattice_site:
         noise: float,
         boundary_conditions: Literal["PBC", "OBC"] = "OBC",
         dt: float = 0,
+        seed: float = 42,
     ):
 
         self.pos = positions
@@ -60,6 +61,7 @@ class Lattice_site:
         # Initialised with no acceleration
         self.dv = np.zeros_like(velocities)
 
+        self.rng = np.random.default_rng(seed)
 
         self.lat_size = int(np.sqrt(len(self.pos)))
         self.lat_points = len(self.pos)
@@ -122,7 +124,7 @@ class Lattice_site:
         It's easily seen how this reduces to our original equation.
         """
 
-        M = self.M.toarray()      # new
+        M = self.M.toarray()
         M2 = self.M2.toarray()
 
         N = self.lat_points
@@ -153,8 +155,6 @@ class Lattice_site:
     
         w, V = np.linalg.eigh(Q)
         self.Q_sqrt = V * np.sqrt(np.maximum(w, 0))
-
-        self.noise_van_loan = np.random.normal(size=(n))
 
 
     def hopping_matrix(self):
@@ -189,7 +189,8 @@ class Lattice_site:
         for _ in range(int(time / self.dt)):
             self.time_series.append(self.pos.copy())
             Y = np.concatenate([self.pos, self.vel])
-            Y = self.Phi @ Y + self.Q_sqrt @ self.noise_van_loan
+            noise_vec = self.rng.normal(size= 2 * N)
+            Y = self.Phi @ Y + self.Q_sqrt @ noise_vec
             self.pos, self.vel = Y[:N], Y[N:]
 
 
@@ -214,9 +215,9 @@ class Lattice_site:
         self.dt = dt
 
         steps = int(time / dt)
-        # Noise amplitude based on <sigma sigma> = 2T gamma delta(t-t')
-        noise_amp = np.sqrt(2 * self.noise * self.diss * dt) 
 
+        # Noise amplitude based on <sigma sigma> = 2T gamma delta(t-t')
+        noise_amp = np.sqrt(2 * self.diss * self.noise * dt) 
 
         # Evolution loop
         for _ in range(steps):
@@ -228,7 +229,7 @@ class Lattice_site:
                 - self.M @ (self.diss * self.vel)
             )
 
-            self.vel += force * dt + self.M @ (noise_amp * np.random.normal(size=self.lat_points))
+            self.vel += force * dt + self.M @ noise_amp * self.rng.normal(size=self.lat_points)
             self.pos += self.vel * dt
 
 
@@ -330,45 +331,56 @@ class Lattice_site:
 
 
     def animate_lattice_sum(
-        self, time: float = 10, dt: float = 0.01, method: Callable | None = None
+        self, time: float = 10, dt: float | None = None, method: Callable | None = None
     ):
         """
-        Animate lattice position from initial to time passed.
+        Animate lattice position from initial to time passed. With sum
         """
 
-        steps = int(time / dt)
-
-        fig, (ax_lat, ax_sum) = plt.subplots(nrows = 1, ncols = 2)
-
-        ax_lat.set_title(f"{self.lat_points} Sites, Time = {time}")
-        ax_sum.set_title(f"{self.lat_points} Sites, Time = {time}")
+        # Lattice Parameters
+        L = self.lat_size
+        time_step = self.dt if dt is None else dt
 
         method = method if method is not None else self.evolve
-
-        im = ax_lat.imshow(self.pos.reshape(self.lat_size, self.lat_size), origin='lower')
-        cbar = fig.colorbar(im, ax=ax_lat, label="X")
-        ax_lat.set_ylabel("Y")
-        
-        
 
         # Empty time series for fresh animation
         self.time_series = []
 
+        method(time, time_step)
+
+        abs_values = np.abs(self.time_series).reshape(-1, L , L)
+
+        # Figure
+        fig, (ax_lat, ax_sum) = plt.subplots(nrows = 1, ncols = 2, figsize=(15, 8))
+
+
+        # Initialise Plot
+        times = np.arange(0, len(self.time_series) * time_step, time_step)
+        sums = [np.sum(pos) for pos in abs_values]
+        (line,) = ax_sum.plot(times, sums)
+
+        im = ax_lat.imshow(abs_values[0], origin='lower', vmin = 0, vmax = np.percentile(abs_values, 99.5))
+        cbar = fig.colorbar(im, ax=ax_lat, label="X")
+
+        # Figure Parameters
+        ax_lat.set_title(f"{self.lat_points} Sites, Time = {time}")
+        ax_sum.set_title(f"{self.lat_points} Sites, Time = {time}")
+
+        ax_lat.set_ylabel("Y")
         ax_sum.set_xlabel('t')
         ax_sum.set_ylabel(r"$\sum_i X_i$")
         ax_sum.set_title("Sum evolution")
         ax_sum.grid(True)
-        method(time, dt)
 
-        times = np.arange(len(self.time_series)*dt, dt)
-        sums = [np.sum(pos) for pos in self.time_series]
-        (line,) = ax_sum.plot(times, sums)
+        # Playback
+        fps = 25    
+        stride = max(1, int(round( 1 / (fps * time_step))))
+        frame_ids = np.arange(0, len(abs_values), stride)
 
 
         def update_data(frame, method: Callable = method):
-            im.set_data(self.time_series[frame].reshape(self.lat_size, self.lat_size))
-            im.autoscale()
-            ax.set_xlabel(r"$\sum_i X_i = $" + f"{self.pos.sum():.2f}")
+            im.set_data(abs_values[frame])
+            ax_lat.set_xlabel(r"$\sum_i X_i = $" + f"{sums[frame]:.2f}")
 
             line.set_data(times[:frame], sums[:frame])
             
@@ -377,8 +389,8 @@ class Lattice_site:
         ani = FuncAnimation(
             fig=fig,
             func=update_data,
-            frames=steps,
-            interval=40,
+            frames=frame_ids,
+            interval=1000/fps,
         )
 
         return fig, ani

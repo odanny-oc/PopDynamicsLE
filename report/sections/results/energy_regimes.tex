@@ -1,0 +1,53 @@
+\documentclass[../../numerical_physics_report.tex]{subfiles}
+\begin{document}
+The parameters of the system $\{J, \epsilon_i, \mu, \gamma_i, T\}$ are broadly understood in the context of human migration as measures of ease of movement, geographic topology, and economic conditions. The clearest examples are $J$ which dictates how easy it is for neighbours to move into adjacent lattice sites, and $\epsilon_i$ which could be either favourable, or poor, economic conditions, or topology, like mountains or valleys.\\
+
+In this sense we investigate the effect of tuning these parameters in regions where they dominate over the rest, and expect to find results similar to the Bose-Hubbard model, namely, freedom of movement and frustration. The core object in \cref{eqlangevinequation} is the matrix $M$. The eigenvalues of $M$ can be found by going into momentum space and taking advantage of the conditions of the lattice. We take the simplified case of uniform energy profile
+%
+\begin{flalign}
+    M = - J - (\epsilon + \mu)\textbf{1}.
+    \label{eqmatrixuniformenergy}
+\end{flalign}
+%
+In this way we find the usual dispersion for nearest neighbour hopping
+%
+\begin{flalign}
+    \lambda_{\vec{k}} = -2J(\cos(k_x) + \cos(k_y)) - \mu - \epsilon
+    \label{eqdispersionrelation}
+\end{flalign}
+%
+Therefore our matrix is \textit{positive definite} when the minimum eigenvalue is positive, that is
+%
+\begin{flalign}
+    \lambda_{\text{min}} = -4J - \epsilon - \mu > 0
+    \label{eqeigenvaluecondition}
+\end{flalign}
+%
+Generalising to a generic energy profile lattice we require
+%
+\begin{empheq}[box = \shadowbox*]{align}
+    4J + \epsilon_{\text{max}} + \mu < 0.
+ \label{eqconditiononparameters}
+\end{empheq}
+%
+We expect in the regime dominated by hopping to have a uniform distribution throughout the lattice, while when dominated by onsite energy, the sites to be frustrated to the values of higher energy. \Cref{figregimesofenergy} shows the lattice initialised with a Gaussian wave packet perturbation at the centre evolved with varying nearest neighbour hopping and energy profile. The profile shape is ordered, shown in \cref{figenergyprofile}, with varying strengths.
+%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{../../images/energy_regimns.png}
+    \captionsetup{font=footnotesize}
+    \caption{\Cref{eqlangevinequation} numerically simulated using the \textit{Van Loan method} for values of $J=\{0.05, 0.2, 0.4\}$ and a structured energy profile scaled by $\Delta\epsilon = \{0, 0.5, 1\}$. Average magnitude of each site calculated over simulation with $t=100$.}
+    \label{figregimesofenergy}
+\end{figure}
+%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{../../images/energy_profile.png}
+    \captionsetup{font=footnotesize}
+    \caption{Energy profile for parameter sweep}
+    \label{figenergyprofile}
+\end{figure}
+%
+\pagebreak
+We see that in the left column, with uniform energy profile, that the Gaussian packet is less dispersed as the hopping increases. This implies that clusters and clumps are more likely when the hopping is high meaning they share more energy with each other rather than totally dispersing. We also see as the energy profile is increased the fields accumulate on the lattice sites with higher energy. There is a mixing of these effects in the middle where we can see for strong energy but weak hopping, the energy profile is not full obeyed, as the fluctuations don't have enough energy to accumulate there. As the hopping increases and it is easier to move through the lattice the fields then get stuck to the higher energy sites.
+\end{document}

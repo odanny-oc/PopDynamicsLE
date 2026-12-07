@@ -90,6 +90,25 @@ def temporal_max_average(lattice : Lattice_site, time: float) -> np.ndarray :
     return lat_points_temporal_average
 
 
+def gaussian_wave_2D(L, x0=None, y0=None, sigma=2.0, amplitude=1.0):
+    """
+
+    2D Gaussian wave on L x L lattice.
+    (x0, y0) : centre position
+    sigma    : width
+
+    """
+
+
+    x0 = (L - 1) / 2 if x0 is None else x0
+    y0 = (L - 1) / 2 if y0 is None else y0
+
+    x = np.arange(L)
+    X, Y = np.meshgrid(x, x)          # X[i, j] = j, Y[i, j] = i
+
+    return amplitude * np.exp(-((X - x0)**2 + (Y - y0)**2) / (2 * sigma**2))
+
+
 def _field_distribution_1D (lattice : Lattice_site, time: float, level: int) -> np.ndarray :
     """
     Investigate the distribution in 1D at a certain level of the lattice, vertically or horizontally
