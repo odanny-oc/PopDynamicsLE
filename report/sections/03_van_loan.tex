@@ -1,6 +1,113 @@
 \documentclass[../numerical_physics_report.tex]{subfiles}
 \begin{document}
 
-% LaTeX Here !
+\section{Simulations \& Results}\label{sec:simulations_results}
+
+\subsection{Deterministic simulation}
+
+We consider the equation of motion
+\begin{equation}
+    \dot{V} = -A^2(X)X - A(X)\bigl(\Gamma + \dot{A}^{-1}(X)\bigr)V + \xi(t).
+    \label{eq:motion}
+\end{equation}
+As a first step, we take stationary parameters and neglect the noise. Setting
+$\mathbf{Y} = \begin{pmatrix} X \\ V \end{pmatrix}$, we obtain
+\begin{equation}
+    \dot{\mathbf{Y}}
+    = \begin{pmatrix} \dot{X} \\ \dot{V} \end{pmatrix}
+    = \begin{pmatrix} V \\ -A^2X - A\Gamma V \end{pmatrix}
+    = \mathbf{M}\mathbf{Y},
+    \qquad \text{with } \mathbf{M} = \begin{pmatrix} 0_n & I_n \\ -A^2 & -A\Gamma \end{pmatrix}.
+\end{equation}
+A direct integration over a time step $\Delta t$ gives the exact solution
+\begin{equation}
+    \mathbf{Y}(t+\Delta t) = e^{\mathbf{M}\Delta t}\,\mathbf{Y}(t).
+\end{equation}
+
+\subsection{Adding the noise}
+
+We now keep all the parameters stationary and restore the noise term:
+\begin{equation}
+    \dot{\mathbf{Y}}
+    = \begin{pmatrix} V \\ -A^2X - A\Gamma V + \Sigma \end{pmatrix}
+    = \mathbf{M}\mathbf{Y} + \begin{pmatrix} 0_n \\ \mathbf{\xi} \end{pmatrix}.
+\end{equation}
+Writing the noise as $\Sigma\,dt = \mathbf{F}\,dW_t$, where $W_t$ is a Wiener process, this becomes the stochastic differential equation
+\begin{equation}
+    d\mathbf{Y} = \mathbf{M}\mathbf{Y}\,dt + \mathbf{B}\,dW_t,
+    \qquad \text{with } \mathbf{B} = \begin{pmatrix} 0_n \\ \mathbf{F} \end{pmatrix}.
+\end{equation}
+Its solution over one time step is
+\begin{equation}
+    \mathbf{Y}(t+\Delta t) = e^{\mathbf{M}\Delta t}\,\mathbf{Y}(t)
+    + \int_{t}^{t+\Delta t} e^{\mathbf{M}(t+\Delta t - s)}\mathbf{B}\,dW_s,
+\end{equation}
+or, in discrete form,
+\begin{equation}
+    \mathbf{Y}_{k+1} = e^{\mathbf{M}\Delta t}\,\mathbf{Y}_k
+    + \underbrace{\int_{t_k}^{t_{k+1}} e^{\mathbf{M}(t_{k+1} - s)}\mathbf{B}\,dW_s}_{\boldsymbol{\eta}_k}.
+\end{equation}
+
+\subsection{Covariance of the noise term}
+
+The covariance matrix of $\boldsymbol{\eta}_k$ is defined by
+\begin{equation}
+    \boldsymbol{\Sigma} = \operatorname{E}\bigl[\boldsymbol{\eta}_k\boldsymbol{\eta}_k^T\bigr].
+\end{equation}
+It can be evaluated using the It\^o isometry, which states that for a suitable matrix-valued process $\mathbf{H}_s$,
+\begin{equation}
+    \operatorname{E}\left[\left(\int_0^{\Delta t}\mathbf{H}_s\,dW_s\right)
+    \left(\int_0^{\Delta t}\mathbf{H}_s\,dW_s\right)^{T}\right]
+    = \operatorname{E}\left[\int_0^{\Delta t}\mathbf{H}_s\mathbf{H}_s^T\,ds\right].
+\end{equation}
+Since the parameters are stationary, the integrand
+$\mathbf{H}_s = e^{\mathbf{M}(\Delta t-s)}\mathbf{B}$ is deterministic,
+so the expectation can be dropped.
+We therefore obtain :
+\begin{equation}
+    \boldsymbol{\Sigma}
+    = \int_{t_k}^{t_{k+1}} e^{\mathbf{M}(t_{k+1} - s)}\mathbf{B}\mathbf{B}^T e^{\mathbf{M}^T(t_{k+1} - s)}\,ds
+    = \int_0^{\Delta t} e^{\mathbf{M}s}\mathbf{B}\mathbf{B}^T e^{\mathbf{M}^Ts}\,ds.
+\end{equation}
+This integral is difficult to compute directly, which is why we use the Van Loan method.
+
+\subsection{Van Loan method}
+
+We first define
+\begin{equation}
+    \mathbf{Q} = \mathbf{B}\mathbf{B}^T
+    = \begin{pmatrix} 0_n & 0_n \\ 0_n & \mathbf{F}\mathbf{F}^T \end{pmatrix}.
+\end{equation}
+The idea is to compute $\boldsymbol{\Sigma}$ from a single exponential of the block matrix
+\begin{equation}
+    \mathbf{K}
+    = \begin{pmatrix} \mathbf{M} & \mathbf{Q} \\ 0_{2n} & -\mathbf{M}^T \end{pmatrix}
+    = \begin{pmatrix}
+        0_n & I_n & 0_n & 0_n \\
+        -A^2 & -A\Gamma & 0_n & \mathbf{F}\mathbf{F}^T \\
+        0_n & 0_n & 0_n & (A^2)^T \\
+        0_n & 0_n & -I_n & (A\Gamma)^T
+    \end{pmatrix}.
+\end{equation}
+Because $\mathbf{K}$ is block upper triangular, its exponential reads
+\begin{equation}
+    e^{\mathbf{K}\Delta t}
+    = \begin{pmatrix}
+        \boldsymbol{\Phi}(\Delta t) & \mathbf{S}(\Delta t) \\
+        0_{2n} & \boldsymbol{\Phi}^T(-\Delta t)
+    \end{pmatrix},
+\end{equation}
+where
+\begin{equation}
+    \boldsymbol{\Phi}(\Delta t) = e^{\mathbf{M}\Delta t},
+    \qquad
+    \mathbf{S}(\Delta t) = \int_0^{\Delta t} e^{\mathbf{M}(\Delta t-s)}\,\mathbf{Q}\,e^{-\mathbf{M}^Ts}\,ds.
+\end{equation}
+The covariance matrix then follows from
+\begin{equation}
+    \boldsymbol{\Sigma}(\Delta t) = \mathbf{S}(\Delta t)\,\boldsymbol{\Phi}^T(\Delta t).
+\end{equation}
+
+\noindent The Van Loan method thus provides all the elements of the evolution equation with a single computation, $e^{\mathbf{K}\Delta t}$, from which we extract the propagator $\boldsymbol{\Phi}(\Delta t)$ and the noise covariance $\boldsymbol{\Sigma}(\Delta t)$.
 
 \end{document}
