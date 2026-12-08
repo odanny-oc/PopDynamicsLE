@@ -1,0 +1,82 @@
+\documentclass[../../numerical_physics_report.tex]{subfiles}
+\begin{document}
+The covariance matrix $S(\Delta t)$ calculates how the noise is correlated through the system. 
+The noise term $\boldsymbol{\Sigma}(t)$ is the vector of site noises,
+%
+\begin{flalign}
+    \boldsymbol{\Sigma}(t) =
+    \begin{pmatrix}
+    \xi_1(t) & \cdots & \xi_n(t)
+    \end{pmatrix}^{T},
+    \qquad
+    \left\langle \boldsymbol{\Sigma}(t)\boldsymbol{\Sigma}^{T}(t') \right\rangle = 2T\Gamma\,\delta(t-t').
+    \label{eqnoisevector}
+\end{flalign}
+%
+Since the acceleration noise in \cref{eqlangevinequation} is
+$M\boldsymbol{\Sigma}(t)$, its covariance intensity is
+%
+\begin{flalign}
+    \mathbf{F}\mathbf{F}^T = 2T M\Gamma M^{T}.
+    \label{eqcovarianceintensity}
+\end{flalign}
+%
+
+Writing the one-step noise increment as
+$\boldsymbol{\eta}_k = \begin{pmatrix}\eta_X\\\eta_V\end{pmatrix}$, over one timestep, the stochastic contribution to the state is
+%
+\begin{flalign}
+    \boldsymbol{\eta}_k = \int_{t_k}^{t_k+\Delta t} e^{\mathbf{M}(t_k+\Delta t-s)} \mathbf{B}\,d\mathbf{W}_s.
+    \label{eqsingletimestep}
+\end{flalign}
+%
+Since the Wiener increments satisfy $\mathbb{E}\langle d\mathbf{W}_s\,d\mathbf{W}_s^T\rangle =\mathbf{I}\,ds$, the covariance of this increment is
+%
+\begin{flalign}
+    \mathbf{C}(\Delta t) = \mathbb{E} \! \left\langle \boldsymbol{\eta}_k\boldsymbol{\eta}_k^T \right\rangle = \int_0^{\Delta t} e^{\mathbf{M}\tau} \mathbf{B}\mathbf{B}^T
+    e^{\mathbf{M}^T\tau}\,d\tau.
+    \label{eqsinglestepcovariance}
+\end{flalign}
+%
+
+For a short timestep, the leading contribution to the propagated noise is
+%
+\begin{flalign}
+    e^{\mathbf{M}\tau}\mathbf{B}
+    \approx
+    \begin{pmatrix}
+    \tau\mathbf{F}\\
+    \mathbf{F}
+    \end{pmatrix}.
+    \label{eqleadingorderpropagatednoise}
+\end{flalign}
+%
+Therefore, writing the covariance in position and velocity blocks,
+%
+\begin{flalign}
+    \mathbf{C}(\Delta t) \approx
+    \int_0^{\Delta t}
+    \begin{pmatrix}
+        \tau^2 \mathbf{F}\mathbf{F}^T &\tau \mathbf{F}\mathbf{F}^T\\
+    \tau \mathbf{F}\mathbf{F}^T & \mathbf{F}\mathbf{F}^T & 
+    \end{pmatrix}
+    \,d\tau
+    =
+    \begin{pmatrix}
+    \dfrac{\Delta t^3}{3} \mathbf{F}\mathbf{F}^T & \dfrac{\Delta t^2}{2} \mathbf{F}\mathbf{F}^T 
+    \\[6pt]
+    \dfrac{\Delta t^2}{2}\mathbf{F}\mathbf{F}^T & \Delta t\, \mathbf{F}\mathbf{F}^T,
+    \end{pmatrix}.
+    \label{eqcovariancesinglestep}
+\end{flalign}
+%
+In the code we can check the algorithm by taking an initial state, evolving it by timestep $dt$, subject to the random noise, saving the new state $(X, V)^T$ and repeating for the same initial state. If the algorithm is working as expected it should converge to $C(\Delta t)$. This means for small $\Delta t$ only the velocity's covariance should be measurable.
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{../../images/van_loan_covariance.svg}
+    \captionsetup{font=footnotesize}
+    \caption{}
+    \label{figvanloancovariance}
+\end{figure}
+%
+\end{document}

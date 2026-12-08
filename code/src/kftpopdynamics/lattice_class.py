@@ -149,9 +149,13 @@ class Lattice_site:
         E = expm(B * self.dt)
     
         # Van Loan method
+
         self.Phi = E[:n, :n]
+
         Q = E[:n, n:] @ self.Phi.T
         Q = (Q + Q.T) / 2
+
+        self.covariance = Q
     
         w, V = np.linalg.eigh(Q)
         self.Q_sqrt = V * np.sqrt(np.maximum(w, 0))
@@ -368,7 +372,7 @@ class Lattice_site:
 
         ax_lat.set_ylabel("Y")
         ax_sum.set_xlabel('t')
-        ax_sum.set_ylabel(r"$\sum_i X_i$")
+        ax_sum.set_ylabel(r"$\sum_i |X_i|$")
         ax_sum.set_title("Sum evolution")
         ax_sum.grid(True)
 
@@ -380,7 +384,7 @@ class Lattice_site:
 
         def update_data(frame, method: Callable = method):
             im.set_data(abs_values[frame])
-            ax_lat.set_xlabel(r"$\sum_i X_i = $" + f"{sums[frame]:.2f}")
+            ax_lat.set_xlabel(r"$\sum_i |X_i| = $" + f"{sums[frame]:.2f}")
 
             line.set_data(times[:frame], sums[:frame])
             

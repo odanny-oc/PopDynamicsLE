@@ -1,6 +1,40 @@
 \documentclass[../numerical_physics_report.tex]{subfiles}
 \begin{document}
-We begin with defining and describing the principle model, which we will continue to reference in the context of our classical system, the \textit{Bose Hubbard model} \cite{fisher_boson_1989}
+\subsection{Keldysh Field Theory}\label{sub:keldysh_field_theory} % (fold)
+
+% subsection Keldysh Field Theory (end)
+As a flavour, we describe the core idea of Keldysh field theory: \textit{the Keldysh-Schwinger contour}. In equilibrium or scattering problems one can
+evolve from the far past to the far future and assume the system returns to
+its initial state, so only forward time-ordering is needed. Out of equilibrium
+this fails, since the final state is unknown. An observable instead takes the
+form
+\begin{equation}
+    \langle \hat{O}(t) \rangle
+    = \mathrm{Tr}\left\{ \hat{U}(t_0,t)\,\hat{O}\,\hat{U}(t,t_0)\,\hat{\rho}_0 \right\},
+\end{equation}
+which contains a time-ordered exponential (forward evolution) and an
+anti-time-ordered one (backward evolution), and so cannot be written as a
+single ordered object. The Keldysh solution is to unfold this into a single
+closed contour running forward from $t_0$ and then backward again. Because
+$\hat{U}(t_0,t)\hat{U}(t,t_0)=\hat{1}$, the contour may be extended past the
+observation time without changing any result, so the final state never needs to
+be specified; only the initial density matrix $\hat{\rho}_0$ is required. A
+single contour-ordering operator $T_C$, which places later contour times to the
+left, then reduces the whole expression to one ordered exponential. This allows
+a path-integral representation with a single action, the use of Wick's theorem,
+and a partition function automatically normalised to $Z=1$.
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{../images/keldyshcontour.svg}
+    \captionsetup{font=footnotesize}
+    \caption{The Keldysh-Schwinger contour is an oriented contour in the complex time domain \cite{kamenev_field_2011}.}
+    \label{figkeldyshcontour}
+\end{figure}
+%
+\subsection{Bose-Hubbard Model}\label{sub:bose_hubbard_model} % (fold)
+
+% subsection Bose-Hubbard Model (end)
+We begin with defining and describing the principle model, which we will continue to reference in the context of our classical system, the \textit{Bose-Hubbard model} \cite{fisher_boson_1989}
 %
 \begin{empheq}[box = \shadowbox*]{align}
      \hat H = -J\sum_{\langle i,j\rangle} \hat a_{i}^{\dagger}\hat a_{j}
@@ -10,7 +44,9 @@ We begin with defining and describing the principle model, which we will continu
     \label{eqbose-hubbard}
 \end{empheq}
 %
-The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the repulsion term, this is typical Coulomb repulsion of same charge particles, $\mu$ the chemical potential, this is the overall energy of the system, and $\epsilon_i$, which is the specific on-site energy. We will see later how these parameters can be interpreted for human migration.\\
+The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the repulsion term, this is typical Coulomb repulsion of same charge particles, $\mu$ the chemical potential, this is the overall energy of the system, and $\epsilon_i$, which is the specific on-site energy.\\
+
+The parameters of the system $\{J, \epsilon_i, \mu, \gamma_i, T\}$ are broadly understood in the context of human migration as measures of ease of movement, geographic topology, and economic conditions. The clearest examples are $J$ which dictates how easy it is for neighbours to move into adjacent lattice sites, and $\epsilon_i$ which could be either favourable, or poor, economic conditions, or topology, like mountains or valleys. It is also chosen over the fermionic model as a charge parameter would be difficult to justify.\\
 
 By using \textit{coherent states} of the form $\hat{a}\ket{\phi} = \phi\ket{\phi}$ we define $H(\phi, \bar{\phi}) \equiv \bra{\phi} \hat{H} \ket{phi}$ and we define the \textit{Keldysh action} as
 %
@@ -75,14 +111,17 @@ Since the action is identical up to a factor we can drop $a^2$ and our action be
 %
 This is called the \textit{Feynman Keldysh action}.\\
 
-The core concept of \textit{Keldysh field theory} is the idea of a contour. To analyse the system out of equilibrium, you evolve along a closed contour in imaginary time and organise each state on that contour. We can organise the integral into the forward and backward integral with respect to this contour, $X_{\pm}$ with $S[X] = S[X_+] - S[X_-]$. This leads us to the notion of a \textit{Keldysh rotation}
+\subsection{Keldysh Rotation \& Langevin Equations}\label{sub:keldysh_rotation_langevin_equations} % (fold)
+
+% subsection Keldysh Rotation \& Langevin Equations (end)
+By exploiting the contour idea, we can organise the integral into the forward and backward integral with respect to this contour, $X_{\pm}$ with $S[X] = S[X_+] - S[X_-]$. This leads us to the notion of a \textit{Keldysh rotation}
 %
 \begin{flalign}
     X^{\text{cl}} = \dfrac{1}{2}(X^+ + X^-) \hspace{20pt} X^{\text{q}} = \dfrac{1}{2}(X^+ - X^-),
     \label{eqkeldyshrotation}
 \end{flalign}
 %
-which breaks the fields up into their \textit{"quantum"} and \textit{"classical"} parts. The classical approximation later will be to take $X^{\text{cl}} \gg X^{\text{q}}$ but in principle the "quantum" part of the field does contribute to the classical effects and will only be discarded to second order. This gives our action as
+which breaks the fields up into their \textit{"quantum"} and \textit{"classical"} parts. The classical approximation will be to take $X^{\text{cl}} \gg X^{\text{q}}$ but in principle the "quantum" part of the field does contribute to the classical effects and will only be discarded to second order. This gives our action as
 %
 \begin{flalign}
     S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j \right] 
@@ -92,7 +131,7 @@ which breaks the fields up into their \textit{"quantum"} and \textit{"classical"
 By coupling the system to a thermal bath of harmonic oscillators, and taking the classical limit, as outlined in Kamenev Section 3.2 and Section 4.1 \cite{kamenev_field_2011}, we can add a on site dissipative term to the action
 %
 \begin{flalign}
-    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}} \right],
+    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}}_j \right],
     \label{eqbosehubbardfeynmankeldyshaction}
 \end{flalign}
 %

@@ -52,13 +52,13 @@ or, in discrete form,
 
 The covariance matrix of $\boldsymbol{\eta}_k$ is defined by
 \begin{equation}
-    \mathbf{C} = \mathbb{E}\bigl[\boldsymbol{\eta}_k\boldsymbol{\eta}_k^T\bigr].
+    \mathbf{C} = \mathbb{E}\bigl\langle\boldsymbol{\eta}_k\boldsymbol{\eta}_k^T\bigr\rangle.
 \end{equation}
 It can be evaluated using the It\^o isometry, which states that for a suitable matrix-valued process $\mathbf{H}_s$,
 \begin{equation}
-    \mathbb{E}\left[\left(\int_0^{\Delta t}\mathbf{H}_s\,dW_s\right)
-    \left(\int_0^{\Delta t}\mathbf{H}_s\,dW_s\right)^{T}\right]
-    = \mathbb{E}\left[\int_0^{\Delta t}\mathbf{H}_s\mathbf{H}_s^T\,ds\right].
+    \mathbb{E}\left\langle\left(\int_0^{\Delta t}\mathbf{H}_s\,dW_s\right)
+    \left(\int_0^{\Delta t}\mathbf{H}_s\,dW_s\right)^{T}\right\rangle
+    = \mathbb{E}\left\langle\int_0^{\Delta t}\mathbf{H}_s\mathbf{H}_s^T\,ds\right\rangle.
 \end{equation}
 Since the parameters are stationary, the integrand
 $\mathbf{H}_s = e^{\mathbf{L}(\Delta t-s)}\mathbf{B}$ is deterministic,
