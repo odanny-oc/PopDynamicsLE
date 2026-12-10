@@ -46,7 +46,7 @@ class Lattice_site:
         noise: float,
         boundary_conditions: Literal["PBC", "OBC"] = "OBC",
         dt: float = 0,
-        seed: float = 42,
+        seed: int = 42,
     ):
 
         self.pos = positions

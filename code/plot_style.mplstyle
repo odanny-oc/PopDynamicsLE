@@ -1,0 +1,7 @@
+font.size: 13
+axes.titlesize: 17
+axes.labelsize: 16
+xtick.labelsize: 14
+ytick.labelsize: 14
+legend.fontsize: 14
+figure.titlesize: 18

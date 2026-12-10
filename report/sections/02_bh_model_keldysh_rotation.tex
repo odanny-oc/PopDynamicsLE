@@ -3,26 +3,16 @@
 \subsection{Keldysh Field Theory}\label{sub:keldysh_field_theory} % (fold)
 
 % subsection Keldysh Field Theory (end)
-As a flavour, we describe the core idea of Keldysh field theory: \textit{the Keldysh-Schwinger contour}. In equilibrium or scattering problems one can
-evolve from the far past to the far future and assume the system returns to
-its initial state, so only forward time-ordering is needed. Out of equilibrium
-this fails, since the final state is unknown. An observable instead takes the
-form
+As a flavour, we describe the core idea of Keldysh field theory: \textit{the Keldysh-Schwinger contour}. In equilibrium or scattering problems one can evolve from the far past to the far future and assume the system returns to its initial state, so only forward time-ordering is needed. Out of equilibrium this fails, since the final state is unknown. An observable instead takes the form
+%
 \begin{equation}
     \langle \hat{O}(t) \rangle
     = \mathrm{Tr}\left\{ \hat{U}(t_0,t)\,\hat{O}\,\hat{U}(t,t_0)\,\hat{\rho}_0 \right\},
+    \label{eqcontour}
 \end{equation}
-which contains a time-ordered exponential (forward evolution) and an
-anti-time-ordered one (backward evolution), and so cannot be written as a
-single ordered object. The Keldysh solution is to unfold this into a single
-closed contour running forward from $t_0$ and then backward again. Because
-$\hat{U}(t_0,t)\hat{U}(t,t_0)=\hat{1}$, the contour may be extended past the
-observation time without changing any result, so the final state never needs to
-be specified; only the initial density matrix $\hat{\rho}_0$ is required. A
-single contour-ordering operator $T_C$, which places later contour times to the
-left, then reduces the whole expression to one ordered exponential. This allows
-a path-integral representation with a single action, the use of Wick's theorem,
-and a partition function automatically normalised to $Z=1$.
+%
+which contains a time-ordered exponential (forward evolution) and an anti-time-ordered one (backward evolution), and so cannot be written as a single ordered object. The Keldysh solution is to unfold this into a single closed contour running forward from $t_0$ and then backward again. Because $\hat{U}(t_0,t)\hat{U}(t,t_0)=\hat{1}$, the contour may be extended past the observation time without changing any result, so the final state never needs to be specified; only the initial density matrix $\hat{\rho}_0$ is required. A single contour-ordering operator $T_C$, which places later contour times to the left, then reduces the whole expression to one ordered exponential. This allows a path-integral representation with a single action, the use of Wick's theorem, and a partition function automatically normalised to $Z=1$.
+%
 \begin{figure}[H]
     \centering
     \includesvg[width=\linewidth]{../images/keldyshcontour.svg}
@@ -44,11 +34,11 @@ We begin with defining and describing the principle model, which we will continu
     \label{eqbose-hubbard}
 \end{empheq}
 %
-The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the repulsion term, this is typical Coulomb repulsion of same charge particles, $\mu$ the chemical potential, this is the overall energy of the system, and $\epsilon_i$, which is the specific on-site energy.\\
+The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the on-site contact repulsion term, this is typical Coulomb repulsion of same charge particles, $\mu$ the chemical potential, and $\epsilon_i$, which is the specific on-site energy.\\
 
-The parameters of the system $\{J, \epsilon_i, \mu, \gamma_i, T\}$ are broadly understood in the context of human migration as measures of ease of movement, geographic topology, and economic conditions. The clearest examples are $J$ which dictates how easy it is for neighbours to move into adjacent lattice sites, and $\epsilon_i$ which could be either favourable, or poor, economic conditions, or topology, like mountains or valleys. It is also chosen over the fermionic model as a charge parameter would be difficult to justify.\\
+The parameters of the system are broadly understood in the context of human migration as measures of ease of movement, geographic topology, and economic conditions. The clearest examples are $J$ which dictates how easy it is for neighbours to move into adjacent lattice sites, and $\epsilon_i$ which could be either favourable, or poor, economic conditions, or topology, like mountains or valleys. It is also chosen over the fermionic model as a charge parameter would be difficult to justify.\\
 
-By using \textit{coherent states} of the form $\hat{a}\ket{\phi} = \phi\ket{\phi}$ we define $H(\phi, \bar{\phi}) \equiv \bra{\phi} \hat{H} \ket{phi}$ and we define the \textit{Keldysh action} as
+By using \textit{coherent states} of the form $\hat{a}\ket{\phi} = \phi\ket{\phi}$ we define $H(\phi, \bar{\phi}) \equiv \bra{\phi} \hat{H} \ket{\phi}$ and we define the \textit{Keldysh action} as
 %
 \begin{flalign}
     S = \int dt\, \left[ \bar{\phi} i\partial_t \phi - H(\phi, \bar{\phi}) \right].
@@ -58,11 +48,11 @@ By using \textit{coherent states} of the form $\hat{a}\ket{\phi} = \phi\ket{\phi
 This means we have, for the BH model,
 %
 \begin{empheq}[box = \shadowbox*]{align}
-    S[\bar{\phi}, \phi] = \sum_i \int dt \, \left[ \bar{\phi}_i i\partial_t \phi_i + J \sum_{\left\langle p, q \right\rangle} \bar{\phi}_p \phi_q - \dfrac{U}{2} \bar{\phi}_i\phi_i(\bar{\phi}_i\phi_i - 1) - \mu \bar{\phi}_i\phi_i - \epsilon_i \bar{\phi}_i\phi_i\right].
+    S[\bar{\phi}, \phi] = \sum_i \int dt \, \left[ \bar{\phi}_i i\partial_t \phi_i + J \sum_{\left\langle p, q \right\rangle} \bar{\phi}_p \phi_q - \dfrac{U}{2} \bar{\phi}_i\phi_i(\bar{\phi}_i\phi_i - 1) + \mu \bar{\phi}_i\phi_i + \epsilon_i \bar{\phi}_i\phi_i\right].
  \label{eqbosehubbardkeldyshaction}
 \end{empheq}
 %
-The goal to reduce this to a set of classical equations means we must remove the imaginary part as the fields $\phi_i$ are complex in general, and find some way to take a classical limit, removing the quantum effects. This can be done by using a series of tricks to manipulate \cref{eqbosehubbardkeldyshaction} into a from such that the imaginary part can be integrated out in the \textit{partition function}.\\
+The goal to reduce this to a set of classical equations means we must remove the imaginary part as the fields $\phi_i$ are complex in general, and find some way to take a classical limit, removing the quantum effects. This can be done by using a series of tricks to manipulate \cref{eqbosehubbardkeldyshaction} into a form such that the imaginary part can be integrated out in the \textit{partition function}.\\
 
 First, to simplify our model, we take the limit where $U$ goes to zero. Next we decompose each field into its real and imaginary parts
 %
@@ -88,7 +78,7 @@ To have this in the form of a \textit{Gaussian integral} this implies $ab = \fra
 where $E$ is a diagonal matrix of $\epsilon_i$. This gives our action as
 %
 \begin{flalign}
-    S[X,P] &= \sum_{ijk}\int dt \big[ \dot{X}_k P_k + \dfrac{1}{4a^2} P_i M_{ij} P_j + a^2 X_i M_{ij} X_j \big].
+    S[X,P] &= \sum_{ijk}\int dt \big[ \dot{X}_k P_k - \dfrac{1}{4a^2} P_i M_{ij} P_j - a^2 X_i M_{ij} X_j \big].
     \label{eqmatrixaction}
 \end{flalign}
 %
@@ -96,13 +86,13 @@ Looking at the \textit{partition function} with $\tilde{X}_i = a \sqrt{2} X_i$ a
         %
         \begin{flalign}
             \begin{aligned}
-                Z &= \int D[X, P] e^{-\frac{1}{2} \sum_{ij}\tilde{X}_i M_{ij}\tilde{X}_j} e^{- \frac{1}{2}\sum_{ij} \tilde{P}_i A_{ij} \tilde{P}_j + \sum_k \dot{\tilde{X}}_k \tilde{P}_k},\\
-                Z &=  \int D[X] e^{\frac{1}{2} \dot{\tilde{X}}_i (M^{-1})_{ij} \dot{\tilde{X}}_j - \frac{1}{2} \tilde{X}_i M_{ij}\tilde{X}_j}.
+                Z &= \int D[X, P] e^{-\frac{i}{2} \sum_{ij}\tilde{X}_i M_{ij}\tilde{X}_j} e^{- \frac{i}{2}\sum_{ij} \tilde{P}_i A_{ij} \tilde{P}_j + i\sum_k \dot{\tilde{X}}_k \tilde{P}_k},\\
+                Z &=  \int D[X] e^{\frac{i}{2} \dot{\tilde{X}}_i (M^{-1})_{ij} \dot{\tilde{X}}_j - \frac{i}{2} \tilde{X}_i M_{ij}\tilde{X}_j},
             \end{aligned}
             \label{eqbhgaussianintegral}
         \end{flalign}
 %
-Since the action is identical up to a factor we can drop $a^2$ and our action becomes
+where the integral is implicitly done in discretised time $\sum_t$ to integrate the integrand of $S$. Since the action is identical up to a factor we can drop $a^2$ and our action becomes
 %
 \begin{empheq}[box = \shadowbox*]{align}
     S[X] = \sum_{ij}\int dt\, [\dot{X}_i (M^{-1})_{ij} \dot{X}_j - X_i M_{ij} X_j].
@@ -124,21 +114,21 @@ By exploiting the contour idea, we can organise the integral into the forward an
 which breaks the fields up into their \textit{"quantum"} and \textit{"classical"} parts. The classical approximation will be to take $X^{\text{cl}} \gg X^{\text{q}}$ but in principle the "quantum" part of the field does contribute to the classical effects and will only be discarded to second order. This gives our action as
 %
 \begin{flalign}
-    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j \right] 
+    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ -\ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j \right] 
     \label{eqbosehubbardfeynmankeldyshaction}
 \end{flalign}
 %
 By coupling the system to a thermal bath of harmonic oscillators, and taking the classical limit, as outlined in Kamenev Section 3.2 and Section 4.1 \cite{kamenev_field_2011}, we can add a on site dissipative term to the action
 %
 \begin{flalign}
-    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ \ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}}_j \right],
+    S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ -\ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}}_j \right],
     \label{eqbosehubbardfeynmankeldyshaction}
 \end{flalign}
 %
 with $\Gamma = \text{diag}(\gamma_i)$ where each site has its own dissipation $\gamma_i$. By following Section 4.1 in Kamenev \cite{kamenev_field_2011}, we perform a \textit{Hubbard-Stratonovich} transformation on \cref{eqbosehubbardfeynmankeldyshaction} for each site with auxiliary field $\xi_i$. By varying the action with respect to the quantum field we get out final equation in the form
 %
 \begin{empheq}[box = \shadowbox*]{align}
- \ddot{X}^{\text{cl}} = - M^2 X^{\text{cl}} - M \Gamma \dot{X}^{\text{cl}} + M\Sigma(t),
+    \ddot{X}^{\text{cl}} = - \mathbf{M}^2 X^{\text{cl}} - \mathbf{M} \Gamma \dot{X}^{\text{cl}} + \mathbf{M}\Sigma(t),
  \label{eqlangevinequation}
 \end{empheq}
 %

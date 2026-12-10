@@ -6,7 +6,7 @@
 
 We consider the equation of motion
 \begin{equation}
-    \dot{V} = -\mathbf{M}^2(X)X - \mathbf{M}(X)\bigl(\boldsymbol{\Gamma} + \dot{\mathbf{M}}^{-1}(X)\bigr)V + \Sigma(t),
+    \dot{V} = -\mathbf{M}^2X - \mathbf{M}\boldsymbol{\Gamma} V + \mathbf{M}\Sigma(t),
     \label{eq:motion}
 \end{equation}
 where $V = \dot{X}$ is the velocity.
@@ -29,10 +29,10 @@ A direct integration over a time step $\Delta t$ gives the exact solution
 We now keep all the parameters stationary and restore the noise term:
 \begin{equation}
     \dot{\mathbf{Y}}
-    = \begin{pmatrix} V \\ -\mathbf{M}^2X - \mathbf{M}\boldsymbol{\Gamma} V + \Sigma \end{pmatrix}
-    = \mathbf{L}\mathbf{Y} + \begin{pmatrix} \mathbf{0}_n \\ \Sigma \end{pmatrix}.
+    = \begin{pmatrix} V \\ -\mathbf{M}^2X - \mathbf{M}\boldsymbol{\Gamma} V + \mathbf{M}\Sigma \end{pmatrix}
+    = \mathbf{L}\mathbf{Y} + \begin{pmatrix} \mathbf{0}_n \\ \mathbf{M}\Sigma \end{pmatrix}.
 \end{equation}
-Writing the noise as $\Sigma\,dt = \mathbf{F}\,dW_t$, where $W_t$ is a Wiener process, this becomes the stochastic differential equation
+Writing the noise as $\mathbf{M}\Sigma\,dt = \mathbf{F}\,dW_t$, where $W_t$ is a Wiener process, and $\mathbf{F} = \mathbf{M}\sqrt{2T\Gamma}$, this becomes the stochastic differential equation
 \begin{equation}
     d\mathbf{Y} = \mathbf{L}\mathbf{Y}\,dt + \mathbf{B}\,dW_t,
     \qquad \text{with } \mathbf{B} = \begin{pmatrix} \mathbf{0}_n \\ \mathbf{F} \end{pmatrix}.

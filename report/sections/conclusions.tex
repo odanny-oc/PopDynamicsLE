@@ -1,5 +1,9 @@
 \documentclass[../numerical_physics_report.tex]{subfiles}
 \begin{document}
-The simulations showed promising results and behaviour that could be used to predict human migration. The mapping from the Bose-Hubbard parameters is straight-forward and intuitive, but the correct values and balance of these parameters could be the subject of a report in itself.
+The simulations showed promising results and behaviour that could be used to model human migration. The mapping from the Bose-Hubbard parameters is straight-forward and intuitive, but the correct values and balance of these parameters could be the subject of a report in itself.\\
+
+As the repulsion term was dropped, it effectively was absorbed as a mean-field theory and represented by the on-site energy, there are important dynamics of the Bose-Hubbard model not present in our simulations. Incorporating the repulsion, while not impossible, would prove difficult as the method to obtain the Langevin equations would no longer work as we could not break up the real and imaginary parts of the bosonic field and furthermore, we would not be able to perform the Gaussian integral to remove the $P(t)$.\\
+
+In principle, keeping $P(t)$ would be a valid simulation and set of equations, yet in keeping with the original idea of the project, ideally we would produce totally classical equations. Another constraint of the model is the hopping matrix $J$. This constraint is also born form the derivation, as symmetric $J$ removes the imaginary part. $M$ being symmetric is also required for this specific derivation of the Langevin equations. While we believe this isn't a huge trade-off, as uniform nearest neighbour hopping can be offset by the energy, making certain sites more favourable, it is a genuine loss of dynamics.
 
 \end{document}

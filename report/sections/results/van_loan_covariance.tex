@@ -26,15 +26,14 @@ Writing the one-step noise increment as
 $\boldsymbol{\eta}_k = \begin{pmatrix}\eta_X\\\eta_V\end{pmatrix}$, over one timestep, the stochastic contribution to the state is
 %
 \begin{flalign}
-    \boldsymbol{\eta}_k = \int_{t_k}^{t_k+\Delta t} e^{\mathbf{M}(t_k+\Delta t-s)} \mathbf{B}\,d\mathbf{W}_s.
+    \boldsymbol{\eta}_k = \int_{t_k}^{t_k+\Delta t} e^{\mathbf{L}(t_k+\Delta t-s)} \mathbf{B}\,d\mathbf{W}_s.
     \label{eqsingletimestep}
 \end{flalign}
 %
 Since the Wiener increments satisfy $\mathbb{E}\langle d\mathbf{W}_s\,d\mathbf{W}_s^T\rangle =\mathbf{I}\,ds$, the covariance of this increment is
 %
 \begin{flalign}
-    \mathbf{C}(\Delta t) = \mathbb{E} \! \left\langle \boldsymbol{\eta}_k\boldsymbol{\eta}_k^T \right\rangle = \int_0^{\Delta t} e^{\mathbf{M}\tau} \mathbf{B}\mathbf{B}^T
-    e^{\mathbf{M}^T\tau}\,d\tau.
+    \mathbf{C}(\Delta t) = \mathbb{E} \! \left\langle \boldsymbol{\eta}_k\boldsymbol{\eta}_k^T \right\rangle = \int_0^{\Delta t} e^{\mathbf{L}\tau} \mathbf{B}\mathbf{B}^T e^{\mathbf{L}^T\tau}\,d\tau.
     \label{eqsinglestepcovariance}
 \end{flalign}
 %
@@ -70,12 +69,12 @@ Therefore, writing the covariance in position and velocity blocks,
     \label{eqcovariancesinglestep}
 \end{flalign}
 %
-In the code we can check the algorithm by taking an initial state, evolving it by timestep $dt$, subject to the random noise, saving the new state $(X, V)^T$ and repeating for the same initial state. If the algorithm is working as expected it should converge to $C(\Delta t)$. This means for small $\Delta t$ only the velocity's covariance should be measurable.
+In the code we can check the algorithm by taking an initial state, evolving it by timestep $dt$, subject to the random noise, saving the new state $(X, V)^T$ and repeating for the same initial state. If the algorithm is working as expected it should converge to $C(\Delta t)$. This means for small $\Delta t$ only the velocity's covariance should be measurable. This also intuitively makes sense as the noise acts as a force on the system, meaning it correlates directly with the velocity and indirectly with position. \Cref{figvanloancovariance} is the result of the numerical test with 10,000 samples. It converges nicely to the exact result given strong confidence the method is working as intended.
 \begin{figure}[H]
     \centering
     \includesvg[width=\linewidth]{../../images/van_loan_covariance.svg}
     \captionsetup{font=footnotesize}
-    \caption{}
+    \caption{Covariance matrix of the noise on the lattice. Plotted over the velocity of each lattice point. As the noise is the most strongly correlated for velocity at order $\Delta t$ we crop the matrix on the velocity region, as the position region is blank. We see that for relatively large sample size the matrix converges to the exact matrix. We see three distinct lines, where the main diagonal is actually three lines. These lines correspond to the nearest neighbours, as the velocity is stored as a vector, its vertical nearest neighbours are $L = 10$ entries above and below. Similarly, the further faint lines are the next nearest neighbour which are correlated due to implicit coupling throughout the lattice.}
     \label{figvanloancovariance}
 \end{figure}
 %

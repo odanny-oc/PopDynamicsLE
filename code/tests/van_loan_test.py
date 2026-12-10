@@ -3,6 +3,11 @@ import matplotlib.pyplot as plt
 from scipy.linalg import expm
 from kftpopdynamics.lattice_class import Lattice_site
 from kftpopdynamics.test_functions import gaussian_wave_2D
+from matplotlib.lines import Line2D
+
+
+
+plt.style.use("../plot_style.mplstyle")
 
 
 def check_one_step_noise_statistics(
@@ -72,9 +77,18 @@ diss = gamma * np.random.default_rng(seed).random(n)
 lattice = Lattice_site(positions=X, velocities=V, energy=energy, chemical_pot= mu, hop=J, dissapation=diss, noise= noise_amp, seed =1)
 
 
-covariance_check, mean_check = check_one_step_noise_statistics(lattice, dt = 0.1, n_samples = 100)
+dt = 0.1
+n_samples = 10000
+covariance_check, mean_check = check_one_step_noise_statistics(lattice, dt = dt, n_samples = n_samples)
 
-fig, ax = plt.subplots(1, 3, figsize=(20, 5))
+fig = plt.figure(figsize=(12, 8), constrained_layout=True)
+gs = fig.add_gridspec(2, 4)
+
+ax = [
+    fig.add_subplot(gs[0, :2]),
+    fig.add_subplot(gs[0, 2:]),
+    fig.add_subplot(gs[1, 1:3]),
+]
 
 matrices = [
     covariance_check[0][100:, 100:],
@@ -94,8 +108,19 @@ ax[0].set_title("Numerically Calculated Covariance Matrix")
 ax[1].set_title("Exact Covariance Matrix")
 ax[2].set_title("Absolute Difference")
 
+ax[0].legend(
+    handles=[
+        Line2D(
+            [],
+            [],
+            linestyle="none",
+            label=f"dt = {dt}\nNumber of samples = {n_samples}",
+        )
+    ]
+)
+
 for a in ax:
-    a.set_xlabel(r"$V_i$")
+    a.set_xlabel(r"$V_i$ Lattice size 10 $\times$ 10")
     a.set_ylabel(r"$V_j$")
 
 fig.colorbar(images[0], ax=ax, label="Covariance", shrink=0.6)
