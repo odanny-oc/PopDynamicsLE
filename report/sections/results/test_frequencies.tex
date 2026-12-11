@@ -1,14 +1,12 @@
 \documentclass[../../numerical_physics_report.tex]{subfiles}
 \begin{document}
 
-\subsubsection{Where the frequencies $\omega_0$ and $\omega(\mathbf k)$ come from}
-
 \paragraph{Equation of motion.}
 Without noise, the field on the $N=L^2$ sites obeys
 \begin{equation}
-\ddot X = -M^2 X - \gamma M \dot X,\qquad M=-\big(H+\mathrm{diag}(E+\mu)\big),
+\ddot{\mathbf X} = -\mathbf M^2 \mathbf X - \gamma \mathbf M \dot{\mathbf X},\qquad \mathbf M=-\big(\mathbf J+\mathrm{diag}(\boldsymbol\epsilon+\mu)\big),
 \end{equation}
-where $H$ is the nearest-neighbour hopping matrix (amplitude $J$) and the damping is uniform, $\Gamma=\gamma I$. Since $M$ is symmetric, it has real eigenvalues $a_k$ and orthogonal eigenvectors $e_k$ (the \emph{modes}). Because $\Gamma=\gamma I$ commutes with $M$, projecting on a mode, $x_k(t)=\langle e_k,X(t)\rangle$, decouples the equations: every mode is an independent damped oscillator
+where $\mathbf J$ is the nearest-neighbour hopping matrix (its non-zero entries are equal to the amplitude $J$), $\boldsymbol\epsilon$ is the vector of site energies (uniform, $\epsilon_i=\epsilon$, for now) and the damping is uniform as well, $\boldsymbol\Gamma=\gamma\mathbf I$. Since $\mathbf M$ is symmetric, it has real eigenvalues $a_k$ and orthogonal eigenvectors $\mathbf e_k$ (what we called the \emph{modes}). So we can write $\mathbf X(t)=\sum_k x_k(t)\,\mathbf e_k$. Because $\boldsymbol\Gamma=\gamma\mathbf I$ commutes with $\mathbf M$, we can project on a mode, $x_k(t)=\langle\mathbf e_k,\mathbf X(t)\rangle$, and get that every mode is an independent damped oscillator:
 \begin{equation}
 \ddot x_k+\gamma a_k\,\dot x_k+a_k^2\,x_k=0 .
 \end{equation}
@@ -21,39 +19,35 @@ s=a_k\,\frac{-\gamma\pm i\sqrt{4-\gamma^2}}{2}
 \end{equation}
 The real part is the decay rate $a_k\gamma/2$ and the imaginary part is the angular frequency
 \begin{equation}
-\omega_k=a_k\sqrt{1-\gamma^2/4}\qquad(\gamma<2,\ a_k>0).
+\omega_k=a_k\sqrt{1-\gamma^2/4}.
 \end{equation}
-For $\gamma\to0$ the frequency is simply $\omega_k=a_k$: the eigenvalue of $M$ \emph{is} the oscillation frequency, and damping only lowers it by the factor $\sqrt{1-\gamma^2/4}$.
+For $\gamma\to0$ the frequency is simply $\omega_k=a_k$: the eigenvalue of $\mathbf M$ \emph{is} the oscillation frequency, and damping only lowers it by the factor $\sqrt{1-\gamma^2/4}$.\\
 
-\paragraph{Eigenvalues $a(\mathbf k)$ on a periodic lattice.}
-With periodic boundaries and uniform $E,J,\mu$, the modes are plane waves $e_{\mathbf k}(\mathbf r)\propto e^{i\mathbf k\cdot\mathbf r}$. Hopping to the four neighbours gives $2J(\cos k_x+\cos k_y)$, so
+\noindent On a periodic lattice with uniform parameters, the eigenvalues of $\mathbf M$ are $a(\mathbf k)=-\mu-\epsilon-2J(\cos k_x+\cos k_y)$. If we take a centered Gaussian initial field $\mathbf X(0)\propto e^{-\frac{x^2+y^2}{2\sigma^2}} = e^{-\frac{r^2}{2\sigma^2}}$, its Fourier transform is proportional to $e^{-\frac{k^2}{2}\sigma^2}$. We thus end up with significant wavevectors such that $|\mathbf k|\lesssim\frac{1}{\sigma}$ (what we called \emph{excited modes}, discussed below). Therefore, if $\sigma$ is large enough, $k$ is small enough to proceed to a Taylor expansion:
 \begin{equation}
-a(\mathbf k)=-\mu-E-2J(\cos k_x+\cos k_y)\;\simeq\;a_0+Jk^2,\qquad a_0=-\mu-4J-E,
+a(\mathbf k)=-\mu-\epsilon-2J(\cos k_x+\cos k_y)\;\simeq\;a_0+Jk^2,\qquad a_0=-\mu-4J-\epsilon,
 \end{equation}
-where the last step expands $\cos k\simeq1-k^2/2$ for small $k$. The lowest eigenvalue $a_0$ belongs to the uniform mode $\mathbf k=0$ (all sites equal: each has 4 neighbours, so $M\mathbf 1=a_0\mathbf 1$). Therefore
+where the last step expands $\cos k\simeq1-k^2/2$ for small $k$. The lowest eigenvalue $a_0$ belongs to the uniform mode $\mathbf k=\mathbf 0$ (all sites equal). Therefore
 \begin{equation}
 \omega(\mathbf k)=a(\mathbf k)\sqrt{1-\gamma^2/4},\qquad
-\omega_0=a_0\sqrt{1-\gamma^2/4}\ \text{ is the lowest frequency of the lattice.}
+\omega_0=a_0\sqrt{1-\gamma^2/4},
 \end{equation}
-Stability requires $a_0>0$, i.e. $\mu+4J+E<0$; otherwise the field grows exponentially.
+where $\omega_0$ is the lowest frequency of the lattice. (We have seen before that stability requires $a_0>0$, i.e. $\mu+4J+\epsilon<0$, otherwise the field grows exponentially.)
+\\
 
-\subsubsection{What ``excited mode'' means}
-
-The modes $e_{\mathbf k}$ form a basis, so the initial field can be written as a sum of modes,
+\paragraph{Excited modes.} The modes $\mathbf e_{\mathbf k}$ form a basis, so the initial field can be written as a sum of modes,
 \begin{equation}
-X(\mathbf r,0)=\sum_{\mathbf k} c_{\mathbf k}\,e_{\mathbf k}(\mathbf r),\qquad c_{\mathbf k}=\langle e_{\mathbf k},X(0)\rangle .
+\mathbf X(0)=\sum_{\mathbf k} c_{\mathbf k}\,\mathbf e_{\mathbf k},\qquad c_{\mathbf k}=\langle \mathbf e_{\mathbf k},\mathbf X(0)\rangle .
 \end{equation}
-Each mode then evolves on its own as $x_k(t)=c_k e^{-a_k\gamma t/2}\cos(\omega_k t+\varphi_k)$ (with zero initial velocity). A mode is called \emph{excited} when its coefficient $c_{\mathbf k}$ is not negligible: it is present in the motion and produces a peak in the spectrum, at frequency $\omega(\mathbf k)$, with power proportional to $|c_{\mathbf k}|^2$. A mode with $c_{\mathbf k}=0$ is never excited (without noise), and its frequency never appears. The initial condition therefore decides \emph{which} frequencies are present, while the matrix $M$ decides \emph{what} those frequencies are. This is also why all sites show the same spectral peaks: every site is a superposition of the same excited modes, $X_i(t)=\sum_k e_k(i)\,x_k(t)$, only the weights $e_k(i)c_k$ differ from site to site.
+Each mode then evolves on its own as $x_k(t)=c_k e^{-a_k\gamma t/2}\cos(\omega_k t+\varphi_k)$ (with zero initial velocity). A mode is called \emph{excited} when its coefficient $c_{\mathbf k}$ is not negligible: it is present in the motion and produces a peak in the spectrum, at frequency $\omega(\mathbf k)$, with power proportional to $|c_{\mathbf k}|^2$. A mode with $c_{\mathbf k}=0$ is never excited (without noise), and its frequency never appears. The initial condition therefore decides \emph{which} frequencies are present, while the matrix $\mathbf M$ decides \emph{what} those frequencies are. This is also why all sites show the same spectral peaks: every site is a superposition of the same excited modes, $X_i(t)=\sum_k e_k(i)\,x_k(t)$, only the weights $e_k(i)c_k$ differ from site to site.
 
-\subsubsection{Link with the width $\sigma$ of the Gaussian}
-
-For $X(\mathbf r,0)=\exp(-r^2/2\sigma^2)$, the Fourier transform of a Gaussian is a Gaussian:
+\paragraph{Link with the width $\sigma$ of the Gaussian.} For $\mathbf X(\mathbf r,0)=\exp(-r^2/2\sigma^2)$, the Fourier transform of a Gaussian is a Gaussian:
 \begin{equation}
 c_{\mathbf k}\propto e^{-\sigma^2k^2/2},\qquad |c_{\mathbf k}|^2\propto e^{-\sigma^2k^2}.
 \end{equation}
-Only the wavevectors with $|\mathbf k|\lesssim1/\sigma$ are excited.
+Only the wavevectors with $|\mathbf k|\lesssim1/\sigma$ are excited, as discussed above, so:
 \begin{itemize}
-\item A \emph{wide} Gaussian (large $\sigma$) is smooth: it excites only $\mathbf k\simeq0$, so all the power sits close to $\omega_0$ and the spectrum is narrow.
+\item A \emph{wide} Gaussian (large $\sigma$) is smooth: it excites only $\mathbf k\simeq\mathbf 0$, so all the power sits close to $\omega_0$ and the spectrum is narrow.
 \item A \emph{narrow} Gaussian (small $\sigma$) contains fast spatial variations: it excites larger $|\mathbf k|$, hence larger $a(\mathbf k)$ and higher frequencies, and the spectrum is broad.
 \end{itemize}
 Using $\omega(\mathbf k)\simeq\omega_0+J\sqrt{1-\gamma^2/4}\,k^2$ and the weight $e^{-\sigma^2k^2}$ in two dimensions,
@@ -62,35 +56,37 @@ Using $\omega(\mathbf k)\simeq\omega_0+J\sqrt{1-\gamma^2/4}\,k^2$ and the weight
 \quad\Longrightarrow\quad
 \langle\omega\rangle-\omega_0\simeq\frac{J\sqrt{1-\gamma^2/4}}{\sigma^2}.
 \end{equation}
-Moreover, since the density of states of $a\simeq a_0+Jk^2$ is constant in 2D, the spectrum has a sharp edge at $\omega_0$ followed by an exponential tail,
-$P(\omega)\propto\exp\!\big[-\sigma^2(\omega-\omega_0)/(J\sqrt{1-\gamma^2/4})\big]$.
-The edge does not move with $\sigma$; only the length of the tail does.
 
-\subsubsection{Numerical test}
+\paragraph{Boundary effect.}
+The lattice has open boundaries: a site on an edge has only 3 neighbours instead of 4 (2 in a corner), as if the field were reflected at the border. The uniform mode is then no longer an exact eigenvector of $\mathbf M$, and the lowest eigenvalue is slightly above the periodic value $a_0=-\mu-4J-\epsilon$, by $\simeq2J\big(\pi/(L+1)\big)^2\simeq0.012$ for $L=40$. The shifts $\langle\omega\rangle-\omega_{\min}$ are measured with respect to this lowest eigenvalue, whereas the formula $J/\sigma^2$ is computed with respect to $a_0$.
 
-\paragraph{Protocol.}
-$40\times40$ lattice, periodic boundaries, $J=1$, $E=0$, $\mu=-8$ (so $a_0=4$), $\gamma=0.01$, no noise, $dt=0.05$, duration $T=300$ (frequency resolution $2\pi/T\simeq0.02$), $\sigma\in\{2,3,4,6,8\}$. For each $\sigma$ we compute the power spectrum $|\hat X_i(\omega)|^2$ of every site (Hann window, mean removed), average it over the sites, and compute the mean frequency $\langle\omega\rangle$ in the band $[0.8\,\omega_0,\,3.2\,\omega_0]$. We compare it with (i) the prediction using the exact lattice eigenvalues, $\sum_k c_k^2\omega_k/\sum_k c_k^2$, and (ii) the continuum formula above. Since the dynamics is linear and noise-free, each mode is propagated analytically after one diagonalisation of $M$.
+\paragraph{Protocol of self-consistency tests.}
+$40\times40$ lattice, open boundary conditions, $J=1$, $\epsilon=0$ (uniform energy lattice), $\mu=-8$ (so $a_0=4$), $\gamma=0$ so no dissipation, no noise, $dt=0.05$, duration $T=300$ (frequency resolution $2\pi/T\simeq0.02$), $\sigma\in\{2,2.5,3,3.5,4,5,6,7,8\}$. For each $\sigma$ we compute the power spectrum $|\hat X_i(\omega)|^2$ of every site, average it over the sites, and compute the mean frequency $\langle\omega\rangle$. The shifts are measured with respect to the lowest eigenvalue of $\mathbf M$ ($\omega_{\min}\simeq4.0117$). We compare them with (i) the prediction using the exact lattice eigenvalues, $\sum_k c_k^2\omega_k/\sum_k c_k^2-\omega_{\min}$ and (ii) the continuum formula above (with $\gamma=0$, $\langle\omega\rangle-\omega_0\simeq J/\sigma^2$).
 
 \begin{table}[H]
 \centering
 \begin{tabular}{cccc}
 \toprule
-$\sigma$ & $\langle\omega\rangle-\omega_0$ (FFT) & exact lattice modes & continuum $J\sqrt{1-\gamma^2/4}/\sigma^2$ \\
+$\sigma$ & $\langle\omega\rangle-\omega_{\min}$ (FFT) & exact lattice modes & continuum $J/\sigma^2$ \\
 \midrule
-2 & 0.203 & 0.242 & 0.250 \\
-3 & 0.100 & 0.110 & 0.111 \\
-4 & 0.059 & 0.062 & 0.063 \\
-6 & 0.027 & 0.028 & 0.028 \\
-8 & 0.015 & 0.016 & 0.016 \\
+2 & 0.2307 & 0.2306 & 0.2500 \\
+2.5 & 0.1452 & 0.1451 & 0.1600 \\
+3 & 0.0979 & 0.0978 & 0.1111 \\
+3.5 & 0.0691 & 0.0691 & 0.0816 \\
+4 & 0.0503 & 0.0503 & 0.0625 \\
+5 & 0.0281 & 0.0281 & 0.0400 \\
+6 & 0.0160 & 0.0160 & 0.0278 \\
+7 & 0.0088 & 0.0087 & 0.0204 \\
+8 & 0.0045 & 0.0045 & 0.0156 \\
 \bottomrule
 \end{tabular}
-\caption{Shift of the mean frequency with respect to $\omega_0\simeq4.000$.}
+\caption{Shift of the mean frequency with respect to the lowest eigenvalue of the simulated lattice ($\omega_{\min}\simeq4.0117$). The FFT and the exact modes agree to 4 digits. The gap with the continuum value $J/\sigma^2$ is almost constant ($\simeq0.012$): it comes from the boundaries (sites on the edges have 3 neighbours instead of 4), which raise the lowest eigenvalue of the open lattice compared to the periodic value $a_0$ used in the formula.}
 \end{table}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{spectra_vs_sigma.png}
-\caption{Normalised power spectrum for several $\sigma$. The edge stays at $\omega_0$ (red dashed line); the tail towards high frequencies shortens as $\sigma$ grows.}
+\caption{Normalised power spectrum for several $\sigma$. The edge stays at $\omega_{\min}$ (red dashed line); the tail towards high frequencies shortens as $\sigma$ grows.}
 \end{figure}
 
 \begin{figure}[H]
@@ -99,11 +95,6 @@ $\sigma$ & $\langle\omega\rangle-\omega_0$ (FFT) & exact lattice modes & continu
 \caption{Shift of the mean frequency versus $1/\sigma^2$: FFT measurement, exact lattice modes, continuum prediction and linear fit.}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\textwidth]{mode_weights.png}
-\caption{Weight $c_k^2$ of each mode versus its eigenvalue $a_k$, for several $\sigma$. A wide Gaussian excites only the lowest eigenvalues; a narrow one excites a broader range. This is the meaning of ``excited modes''.}
-\end{figure}
 
 \begin{figure}[H]
 \centering
@@ -111,17 +102,22 @@ $\sigma$ & $\langle\omega\rangle-\omega_0$ (FFT) & exact lattice modes & continu
 \caption{Spectrum of the sites ($\sigma=4$, one site out of four), coloured by distance to the centre (light blue: close, dark blue: far). All sites share the same peaks; only the amplitudes differ.}
 \end{figure}
 
-\subsubsection{Conclusions}
+\paragraph{Conclusions.}
 \begin{enumerate}
-\item The frequencies are those of the eigenmodes of $M$: $\omega(\mathbf k)=a(\mathbf k)\sqrt{1-\gamma^2/4}$, with lowest value $\omega_0=(-\mu-4J-E)\sqrt{1-\gamma^2/4}$. They are collective properties of the lattice, not of individual sites.
-\item The initial condition selects which modes are excited. For a Gaussian of width $\sigma$, the excited wavevectors satisfy $|\mathbf k|\lesssim1/\sigma$, so a narrower Gaussian produces a broader spectrum extending to higher frequencies, while the spectral edge stays at $\omega_0$.
-\item The mean frequency shift scales as $1/\sigma^2$ (Figure 2), as predicted. The prediction built from the exact lattice modes agrees with the continuum formula to within 3\% even for $\sigma=2$, so the small-$k$ expansion is accurate here.
-\item The FFT estimate lies slightly below the exact-mode prediction for narrow Gaussians (fitted slope $0.84$ instead of $1$). We attribute this to the estimator rather than to the model: higher-frequency modes decay faster ($\propto a_k\gamma/2$) and therefore carry less integrated power, and the Hann window and the finite frequency resolution further bias the mean. We did not isolate each contribution. At large $\sigma$ the shift ($0.015$ for $\sigma=8$) becomes comparable to the resolution ($0.02$), so those points are less reliable.
-\item Measuring $\omega_0$ gives $a_0$ (hence $\mu+E+4J$ if $\gamma$ is known), and the tail width gives $J/\sigma^2$, hence $J$ if $\sigma$ is known.
+\item The frequencies are those of the eigenmodes of $\mathbf M$: $\omega(\mathbf k)=a(\mathbf k)\sqrt{1-\gamma^2/4}$, with lowest value $\omega_0=(-\mu-4J-\epsilon)\sqrt{1-\gamma^2/4}$ for periodic boundaries. They are collective properties of the lattice, not of individual sites.
+\item The initial condition selects which modes are excited. For a Gaussian of width $\sigma$, the excited wavevectors satisfy $|\mathbf k|\lesssim1/\sigma$, so a narrower Gaussian produces a broader spectrum extending to higher frequencies, while the spectral edge stays at the lowest eigenvalue.
+\item The mean frequency shift scales as $1/\sigma^2$ (Figure 2), as predicted. The FFT measurement agrees with the exact lattice modes to 4 digits. The constant gap with $J/\sigma^2$ is due to the boundaries (see above), so the small-$k$ expansion is accurate here.
+\item Measuring $\omega_{\min}$ gives $a_0$ (hence $\mu+\epsilon+4J$ if $\gamma$ is known).
 \end{enumerate}
 
-\subsubsection{Limits}
-These results hold for uniform parameters, periodic boundaries, weak damping and no noise. With noise, all modes are excited with a variance $\propto1/a_k$, so the spectrum depends less on $\sigma$. With open boundaries or energy disorder, the modes are no longer plane waves and the spectrum changes (localised modes). Results come from a single deterministic run.
+\paragraph{Limits.} These results hold for uniform parameters, no damping and no noise. With noise, all modes are excited, so the spectrum depends less on $\sigma$. With energy disorder, the modes are different and our previous predictions do not hold. Here is an example with an added energy point in the lattice.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{shift_vs_sigma_with_energy.png}
+\caption{Shift of the mean frequency versus $1/\sigma^2$ when we add an energy point on the lattice: FFT measurement, exact lattice modes, continuum prediction and linear fit.}
+\end{figure}
+
+\noindent With the energy point, the $a(\mathbf k)$ are not following the $1/\sigma^2$ trend because the energy point changed the eigenvalues and $M$ is not symmetric anymore so our previous model is not valid.
 
 \end{document}
