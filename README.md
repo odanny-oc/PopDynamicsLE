@@ -10,7 +10,7 @@ noise, dissipation, and lattice-mode frequencies.
 You need Python 3.14 or newer, `make`, and an internet connection for the first
 package installation. From the repository root, run:
 
-```sh
+```
 make setup
 ```
 
@@ -18,19 +18,19 @@ The Makefile creates `.venv`, installs the packages listed in
 [`requirements.txt`](requirements.txt), and installs the local `kftpopdynamics`
 package in editable mode. To select a different Python executable, for example:
 
-```sh
+```
 make setup PYTHON=python3.14
 ```
 
 To run a notebook, select its directory:
 
-```sh
+```
 make notebook DIR=code/simulations
 ```
 
 For notebooks in the tests directory:
 
-```sh
+```
 make notebook DIR=code/tests
 ```
 
@@ -44,11 +44,10 @@ installed by `make setup`.
 
 ## Project map
 
-- [`code/`](code/README.md) — the `kftpopdynamics` package, plotting style,
+- [`code/`](code/README.md) - the `kftpopdynamics` package, plotting style,
   simulations, and exploratory tests.
-- [`report/`](report/README.md) — the LaTeX research report and its figures.
-- [`presentation/`](presentation/README.md) — the Beamer presentation.
-- `src/` — not documented here, as requested.
+- [`report/`](report/README.md) - the LaTeX research report and its figures.
+- [`presentation/`](presentation/README.md) - the Beamer presentation.
 
 ## Selected numerical results
 
