@@ -1,7 +1,7 @@
 \documentclass[../../numerical_physics_report.tex]{subfiles}
 \begin{document}
 
-\subsection{Where the frequencies $\omega_0$ and $\omega(\mathbf k)$ come from}
+\subsubsection{Where the frequencies $\omega_0$ and $\omega(\mathbf k)$ come from}
 
 \paragraph{Equation of motion.}
 Without noise, the field on the $N=L^2$ sites obeys
@@ -37,7 +37,7 @@ where the last step expands $\cos k\simeq1-k^2/2$ for small $k$. The lowest eige
 \end{equation}
 Stability requires $a_0>0$, i.e. $\mu+4J+E<0$; otherwise the field grows exponentially.
 
-\subsection{What ``excited mode'' means}
+\subsubsection{What ``excited mode'' means}
 
 The modes $e_{\mathbf k}$ form a basis, so the initial field can be written as a sum of modes,
 \begin{equation}
@@ -45,7 +45,7 @@ X(\mathbf r,0)=\sum_{\mathbf k} c_{\mathbf k}\,e_{\mathbf k}(\mathbf r),\qquad c
 \end{equation}
 Each mode then evolves on its own as $x_k(t)=c_k e^{-a_k\gamma t/2}\cos(\omega_k t+\varphi_k)$ (with zero initial velocity). A mode is called \emph{excited} when its coefficient $c_{\mathbf k}$ is not negligible: it is present in the motion and produces a peak in the spectrum, at frequency $\omega(\mathbf k)$, with power proportional to $|c_{\mathbf k}|^2$. A mode with $c_{\mathbf k}=0$ is never excited (without noise), and its frequency never appears. The initial condition therefore decides \emph{which} frequencies are present, while the matrix $M$ decides \emph{what} those frequencies are. This is also why all sites show the same spectral peaks: every site is a superposition of the same excited modes, $X_i(t)=\sum_k e_k(i)\,x_k(t)$, only the weights $e_k(i)c_k$ differ from site to site.
 
-\subsection{Link with the width $\sigma$ of the Gaussian}
+\subsubsection{Link with the width $\sigma$ of the Gaussian}
 
 For $X(\mathbf r,0)=\exp(-r^2/2\sigma^2)$, the Fourier transform of a Gaussian is a Gaussian:
 \begin{equation}
@@ -66,7 +66,7 @@ Moreover, since the density of states of $a\simeq a_0+Jk^2$ is constant in 2D, t
 $P(\omega)\propto\exp\!\big[-\sigma^2(\omega-\omega_0)/(J\sqrt{1-\gamma^2/4})\big]$.
 The edge does not move with $\sigma$; only the length of the tail does.
 
-\subsection{Numerical test}
+\subsubsection{Numerical test}
 
 \paragraph{Protocol.}
 $40\times40$ lattice, periodic boundaries, $J=1$, $E=0$, $\mu=-8$ (so $a_0=4$), $\gamma=0.01$, no noise, $dt=0.05$, duration $T=300$ (frequency resolution $2\pi/T\simeq0.02$), $\sigma\in\{2,3,4,6,8\}$. For each $\sigma$ we compute the power spectrum $|\hat X_i(\omega)|^2$ of every site (Hann window, mean removed), average it over the sites, and compute the mean frequency $\langle\omega\rangle$ in the band $[0.8\,\omega_0,\,3.2\,\omega_0]$. We compare it with (i) the prediction using the exact lattice eigenvalues, $\sum_k c_k^2\omega_k/\sum_k c_k^2$, and (ii) the continuum formula above. Since the dynamics is linear and noise-free, each mode is propagated analytically after one diagonalisation of $M$.
@@ -111,7 +111,7 @@ $\sigma$ & $\langle\omega\rangle-\omega_0$ (FFT) & exact lattice modes & continu
 \caption{Spectrum of the sites ($\sigma=4$, one site out of four), coloured by distance to the centre (light blue: close, dark blue: far). All sites share the same peaks; only the amplitudes differ.}
 \end{figure}
 
-\subsection{Conclusions}
+\subsubsection{Conclusions}
 \begin{enumerate}
 \item The frequencies are those of the eigenmodes of $M$: $\omega(\mathbf k)=a(\mathbf k)\sqrt{1-\gamma^2/4}$, with lowest value $\omega_0=(-\mu-4J-E)\sqrt{1-\gamma^2/4}$. They are collective properties of the lattice, not of individual sites.
 \item The initial condition selects which modes are excited. For a Gaussian of width $\sigma$, the excited wavevectors satisfy $|\mathbf k|\lesssim1/\sigma$, so a narrower Gaussian produces a broader spectrum extending to higher frequencies, while the spectral edge stays at $\omega_0$.
@@ -120,7 +120,7 @@ $\sigma$ & $\langle\omega\rangle-\omega_0$ (FFT) & exact lattice modes & continu
 \item Measuring $\omega_0$ gives $a_0$ (hence $\mu+E+4J$ if $\gamma$ is known), and the tail width gives $J/\sigma^2$, hence $J$ if $\sigma$ is known.
 \end{enumerate}
 
-\subsection{Limits}
+\subsubsection{Limits}
 These results hold for uniform parameters, periodic boundaries, weak damping and no noise. With noise, all modes are excited with a variance $\propto1/a_k$, so the spectrum depends less on $\sigma$. With open boundaries or energy disorder, the modes are no longer plane waves and the spectrum changes (localised modes). Results come from a single deterministic run.
 
 

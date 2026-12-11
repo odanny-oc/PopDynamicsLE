@@ -11,7 +11,7 @@ As a flavour, we describe the core idea of Keldysh field theory: \textit{the Kel
     \label{eqcontour}
 \end{equation}
 %
-which contains a time-ordered exponential (forward evolution) and an anti-time-ordered one (backward evolution), and so cannot be written as a single ordered object. The Keldysh solution is to unfold this into a single closed contour running forward from $t_0$ and then backward again. Because $\hat{U}(t_0,t)\hat{U}(t,t_0)=\hat{1}$, the contour may be extended past the observation time without changing any result, so the final state never needs to be specified; only the initial density matrix $\hat{\rho}_0$ is required. A single contour-ordering operator $T_C$, which places later contour times to the left, then reduces the whole expression to one ordered exponential. This allows a path-integral representation with a single action, the use of Wick's theorem, and a partition function automatically normalised to $Z=1$.
+which contains a time-ordered exponential (forward evolution) and an anti-time-ordered one (backward evolution), and so cannot be written as a single ordered object. The Keldysh solution is to unfold this into a single closed contour running forward from $t_0$ and then backward again. Because $\hat{U}(t_0,t)\hat{U}(t,t_0)=\hat{1}$, the contour may be extended past the observation time without changing any result, so the final state never needs to be specified and only the initial density matrix $\hat{\rho}_0$ is required. A single contour-ordering operator $T_C$, which places later contour times to the left, then reduces the whole expression to one ordered exponential. This allows a path-integral representation with a single action, the use of Wick's theorem, and a partition function automatically normalised to $Z=1$.
 %
 \begin{figure}[H]
     \centering
@@ -24,7 +24,7 @@ which contains a time-ordered exponential (forward evolution) and an anti-time-o
 \subsection{Bose-Hubbard Model}\label{sub:bose_hubbard_model} % (fold)
 
 % subsection Bose-Hubbard Model (end)
-We begin with defining and describing the principle model, which we will continue to reference in the context of our classical system, the \textit{Bose-Hubbard model} \cite{fisher_boson_1989}
+We begin with defining and describing the principal model the \textit{Bose-Hubbard model} \cite{fisher_boson_1989}
 %
 \begin{empheq}[box = \shadowbox*]{align}
      \hat H = -J\sum_{\langle i,j\rangle} \hat a_{i}^{\dagger}\hat a_{j}
@@ -34,7 +34,7 @@ We begin with defining and describing the principle model, which we will continu
     \label{eqbose-hubbard}
 \end{empheq}
 %
-The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the on-site contact repulsion term, this is typical Coulomb repulsion of same charge particles, $\mu$ the chemical potential, and $\epsilon_i$, which is the specific on-site energy.\\
+The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the on-site contact repulsion term, $\mu$ the chemical potential, and $\epsilon_i$, which is the specific on-site energy.\\
 
 The parameters of the system are broadly understood in the context of human migration as measures of ease of movement, geographic topology, and economic conditions. The clearest examples are $J$ which dictates how easy it is for neighbours to move into adjacent lattice sites, and $\epsilon_i$ which could be either favourable, or poor, economic conditions, or topology, like mountains or valleys. It is also chosen over the fermionic model as a charge parameter would be difficult to justify.\\
 
@@ -52,9 +52,9 @@ This means we have, for the BH model,
  \label{eqbosehubbardkeldyshaction}
 \end{empheq}
 %
-The goal to reduce this to a set of classical equations means we must remove the imaginary part as the fields $\phi_i$ are complex in general, and find some way to take a classical limit, removing the quantum effects. This can be done by using a series of tricks to manipulate \cref{eqbosehubbardkeldyshaction} into a form such that the imaginary part can be integrated out in the \textit{partition function}.\\
+The goal, to reduce this to a set of classical equations, means we must remove the imaginary part as the fields $\phi_i$ are complex in general. We then need some way to take a classical limit to remove the quantum effects. This can be done by using a series of techniques to manipulate \cref{eqbosehubbardkeldyshaction} into a form such that the imaginary part can be integrated out in the \textit{partition function}, leading to an equivalent action.\\
 
-First, to simplify our model, we take the limit where $U$ goes to zero. Next we decompose each field into its real and imaginary parts
+First, to simplify our model, we take the limit where $U$ goes to zero. This is equivlant to using a \textit{mean field theory} as a MFT $U$ only adds other quadratic terms, meaning that we account for this in the model with $\epsilon_i$. Next we decompose each field into its real and imaginary parts
 %
 \begin{flalign}
     \phi_i(t) = a X_i(t) + i b P_i(t).
@@ -71,7 +71,7 @@ This is the Feynman parametrisation \cite{kamenev_field_2011}. Letting the matri
 To have this in the form of a \textit{Gaussian integral} this implies $ab = \frac{1}{2}$. We then condense our equation by defining the matrix
 %
 \begin{flalign}
-    M = - J - E - \mu \textbf{1} 
+    \mathbf{M} = - \mathbf{J} - \mathbf{E} - \mu \textbf{1} 
     \label{eqmatrix}
 \end{flalign}
 %
@@ -118,7 +118,7 @@ which breaks the fields up into their \textit{"quantum"} and \textit{"classical"
     \label{eqbosehubbardfeynmankeldyshaction}
 \end{flalign}
 %
-By coupling the system to a thermal bath of harmonic oscillators, and taking the classical limit, as outlined in Kamenev Section 3.2 and Section 4.1 \cite{kamenev_field_2011}, we can add a on site dissipative term to the action
+By coupling the system to a thermal bath of harmonic oscillators, and taking the classical limit, as outlined in Kamenev Section 3.2 and Section 4.1 \cite{kamenev_field_2011}, we can add a on-site dissipative term to the action
 %
 \begin{flalign}
     S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ -\ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}}_j \right],

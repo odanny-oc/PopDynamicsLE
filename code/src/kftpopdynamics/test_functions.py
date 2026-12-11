@@ -39,19 +39,6 @@ def track_max(lattice : Lattice_site | np.ndarray, dt : float = 0) -> np.ndarray
 
     return time_average_max.reshape(L, L)
 
-def max_average(lattice : Lattice_site, time: float, index: int = -1) -> np.ndarray :
-    """
-    Take the lattice_site class and computes ndarray of the average of the field at each lattice point
-    """
-    L = lattice.lat_size
-    dt = lattice.dt
-    time_series = abs(np.asarray(lattice.time_series)) #shape = (time/dt, L*L)
-    
-    lat_points_average = time_series[:index].sum(axis=0)
-    
-    #print(time_series_3D[].shape)
-    
-    return lat_points_average.reshape(L, L)
 
 def evolution_lattice_points(lattice : Lattice_site, time: float) -> None :
     """
@@ -73,6 +60,20 @@ def evolution_lattice_points(lattice : Lattice_site, time: float) -> None :
     ax.set_title('lattice points evolution')
     ax.grid(True, ls="--", lw=1.2)
     plt.show()
+
+
+def site_average(lattice : Lattice_site, index: int = -1) -> np.ndarray :
+    """
+    Take the lattice_site class and computes ndarray of the average of the field at each lattice point
+    """
+    L = lattice.lat_size
+    dt = lattice.dt
+    time_series = abs(np.asarray(lattice.time_series)) #shape = (time/dt, L*L)
+    
+    lat_points_average = time_series[index:].mean(axis=0)
+    
+    return lat_points_average.reshape(L, L)
+
 
 def temporal_max_average(lattice : Lattice_site, time: float) -> np.ndarray :
     """
@@ -104,12 +105,12 @@ def gaussian_wave_2D(L, x0=None, y0=None, sigma=2.0, amplitude=1.0):
     y0 = (L - 1) / 2 if y0 is None else y0
 
     x = np.arange(L)
-    X, Y = np.meshgrid(x, x)          # X[i, j] = j, Y[i, j] = i
+    X, Y = np.meshgrid(x, x) # X[i, j] = j, Y[i, j] = i
 
     return amplitude * np.exp(-((X - x0)**2 + (Y - y0)**2) / (2 * sigma**2))
 
 
-def _field_distribution_1D (lattice : Lattice_site, time: float, level: int) -> np.ndarray :
+def field_distribution_1D (lattice : Lattice_site, level: int = 0) -> np.ndarray :
     """
     Investigate the distribution in 1D at a certain level of the lattice, vertically or horizontally
     """

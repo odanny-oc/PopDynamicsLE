@@ -39,8 +39,10 @@
     url=true            % Includes URLs (replaces unsrturl functionality)
 ]{biblatex}
 
+\usepackage{booktabs}
+
 \addbibresource{./references.bib}
-\graphicspath{{{{./images/}}}}
+\graphicspath{{./images/}}
 
 \usepackage{sectsty} % Allows customizing section commands
 
@@ -167,6 +169,22 @@ $\hfil\displaystyle{#1}\hfil$\crcr
 %\end{minipage}
 %
 \pagebreak
+
+\clearpage
+\thispagestyle{empty}
+\vspace*{\fill}
+
+\begin{center}
+\section*{Acknowledgements}\label{sec:acknowledgements} % (fold)
+We'd like to thank Casey Farren Foley and Daniel Barron for their contributions to this project. The theory and analytically modelling was largely done as part of a project funded by the Hamilton Trust at Trinity College Dublin. This work was would not have been possible without their work.
+% section Acknowledgements (end)
+\end{center}
+
+\vspace*{\fill}
+\clearpage
+
+\pagebreak
+
 \section{Introduction}\label{sec:introduction} % (fold)
 
 \subfile{./sections/01_introduction.tex}
@@ -194,6 +212,18 @@ $\hfil\displaystyle{#1}\hfil$\crcr
 \subsection{Energy Regimes}\label{sub:energy_regimes} % (fold)
 \subfile{./sections/results/energy_regimes.tex}
 % subsection Energy Regimes (end)
+
+\subsection{Energy Defect on the Lattice}\label{sub:energy_defect_on_the_lattice} % (fold)
+
+\subfile{./sections/results/energy_scattering.tex}
+
+% subsection Energy Defect on the Lattice (end)
+
+\subsection{Frequencies of the Lattice Field}\label{sub:frequencies_of_the_lattice_field} % (fold)
+
+\subfile{./sections/results/test_frequencies.tex}
+
+% subsection Frequencies of the Lattice Field (end)
 
 % section Results (end)
 \pagebreak

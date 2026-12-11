@@ -242,13 +242,15 @@ class Lattice_site:
         Plot position on L x L lattice grid
         """
 
-        pos_lat = self.pos.reshape(self.lat_size, self.lat_size)
+        pos_lat = np.abs(self.pos.reshape(self.lat_size, self.lat_size))
 
         ax.set_xlabel(r"$X$")
 
-        ax.set_ylabel(r"Y")
+        ax.set_ylabel(r"$Y$")
 
-        ax.imshow(pos_lat, origin="lower")
+        im = ax.imshow(pos_lat, origin="lower")
+
+        cbar = ax.figure.colorbar(im, ax=ax, label="$|X|$")
 
         ax.legend(handles=[Line2D([], [], linestyle="none",
                           label=r"$\sum_i X_i = $" + f"{pos_lat.sum():.2f}")])
@@ -271,14 +273,19 @@ class Lattice_site:
             im = ax.imshow(energy_lat, origin="lower", cmap="afmhot_r")
             cbar = ax.figure.colorbar(im, ax=ax, label="E")
 
+
         elif mode == "contour":
-            step = max(self.energy) / contour_lines
-            cont = ax.contourf(
-                energy_lat, levels=np.arange(min(self.energy), max(self.energy), step),
-                edgecolors = 'k',
-                linewidth = 0.01,
-                cmap = "afmhot_r"
-            )
+            vmin = np.min(energy_lat)
+            vmax = np.max(energy_lat)
+
+
+            if np.isclose(vmin, vmax):
+                levels = np.linspace(vmin - 0.5, vmax + 0.5, contour_lines + 1)
+            else:
+                levels = np.linspace(vmin, vmax, contour_lines + 1)
+
+
+            cont = ax.contourf(energy_lat, levels=levels, edgecolors = 'k', linewidth = 0.01, cmap = "afmhot_r")
             ax.set_aspect("equal")
             cbar = ax.figure.colorbar(cont, ax=ax, label="E")
 
@@ -305,7 +312,7 @@ class Lattice_site:
         abs_values = np.abs(self.time_series).reshape(-1, L , L)
 
         # Figure
-        fig, ax = plt.subplots()
+        fig, ax = plt.subplots(figsize=(5,5))
 
         ax.set_title(f"{self.lat_points} Sites, Time = {time}")
 
@@ -321,6 +328,7 @@ class Lattice_site:
 
         def update_data(frame, method: Callable = method):
             im.set_data(abs_values[frame])
+            ax.set_title(f"{self.lat_points} Sites, Time = {(0 + time_step * frame):.2f}")
             ax.set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(self.time_series[frame]).sum():.2f}")
             return (im,)
 

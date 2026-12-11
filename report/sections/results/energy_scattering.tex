@@ -1,0 +1,53 @@
+\documentclass[../../numerical_physics_report.tex]{subfiles}
+\begin{document}
+    Next, we investigate how a Gaussian distribution of the initial field, interacts with a Gaussian energy defect. The initial state and energy profile are plotted below on a lattice of size $L=20$. We evolve this initial state with very small noise and dissipation in the given energy profile, and a control with uniform energy distribution. Given the regime test, we expect to see the accumulation of the field around the energy site.\\
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{defect_energy_profile.svg}
+    \captionsetup{font=footnotesize}
+    \caption{The energy profile for the defect. The Gaussian is radial in $X$ and $Y$, has a width of $\sigma = 2$, and is centred at the point $(10, 8)$. The initial state is centred at $(5, 6)$, and has a width of $\sigma = 1$. The defect is plotted here as a contour to inspire the reader to think of the energy landscape as a topological one, the defect acting as a sink or a valley that the population falls into.}
+    \label{figenergydefect}
+\end{figure}
+%
+
+The simulation is ran in timesteps of $dt = 0.05$ to a time of $t=20$. Below are snapshots of the fields at a sample of timesteps.\\
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{defect_simulation_multiple_time.svg}
+    \captionsetup{font=footnotesize}
+    \caption{The control (top) and defect (bottom) lattice simulations at time 10 to time 20, with small noise amplitude $T= 0.01$ and small dissipation amplitude $\gamma = 0.01$ (the dissipation per site $\gamma_i$ is a random sampling). The average \cref{figdefectaveragesites}, is take from time 10 to 20 to avoid burn in and to alias out the initial fluctuation of the system. We see the defect simulation is drawn towards the defect while the control disperses and dissipates away.}
+    \label{figsnapshots}
+\end{figure}
+%
+
+By averaging each position over time we can compare where the values that experience the highest energy fluctuations. We see below that the control is biased strongly by the initial condition, while the disturbed simulation is accumulating around the energy distribution. We can see that the distribution drifts towards the higher energy site. We see that this aligns with our expectation that the energy profile can make sites more favourable, and could be used to create cities in the lattice.\\
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{../../images/defect_average_sites.svg}
+    \captionsetup{font=footnotesize}
+    \caption{Average amplitude over time of each site take from time $t=10$ to $t=20$ of the simulation. The energy peak is plotted with a red $x$ and we see that the distribution of the average moves towards the defect and peaks at $(7, 8)$.}
+    \label{figdefectaveragesites}
+\end{figure}
+%
+To see this effect over time we can plot 1D slices of the distribution over time around where the field is accumulated in the figure above. Below we take slices at the location of the maximum value in the average plot over time. We see compared to the control, the peak in the vertical and horizontal slices drifts towards the maximum over time.
+%
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{../../images/1d_time_series_control.svg}
+    \captionsetup{font=footnotesize}
+    \caption{Vertical and horizontal field strengths through the $(7,8)$ axis for the control simulation. We see the peak shifts away from the initial position in an oscillating pattern. The peak magnitude is just more than half of \cref{fig1ddefect}.}
+    \label{fig1dcontrol}
+\end{figure}
+%
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{1d_time_series_defect.svg}
+    \captionsetup{font=footnotesize}
+    \caption{Vertical and horizontal field strengths through the $(7,8)$ axis for the defect simulation. We see the peak shifts away from the initial position towards the defect position in a linear way.}
+    \label{fig1ddefect}
+\end{figure}
+%
+\end{document}

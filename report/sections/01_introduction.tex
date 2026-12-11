@@ -1,11 +1,18 @@
 \documentclass[../numerical_physics_report.tex]{subfiles}
 \begin{document}
-This report investigated the application of the Langevin equations to fields confined to a lattice as a simulation of population dynamics. Using \textit{Keldysh field theory}, a quantum system can be mapped to a classical system of equations \cite{kamenev_field_2011}. It can be shown by taking a quantum system coupled to a thermal bath, that in the classical limit, the quantum \textit{Keldysh action} gives rise to the Langevin equations in the form of Newton's equations with dissipation and stochastic white noise. \\
+This report investigates the application of the Langevin equations to fields confined to a lattice with the hope to be used as a simulation of population dynamics. Using \textit{Keldysh field theory}, a quantum system can be mapped to a real classical system of equations \cite{kamenev_field_2011}. It can be shown by taking a quantum system coupled to a thermal bath, that in the classical limit, the quantum \textit{Keldysh action} gives rise to the Langevin equations in the form of Newton's equations with dissipation and stochastic white noise. \\
 
-The idea set out by this report is to take a condensed matter system, the \textit{Bose-Hubbard model}, take it through this Keldysh machinery and study the behaviour of the resultant classical system. We expected the parameters of the BH model to be good analogous candidates for parameters describing human population dynamics.\\
+The idea set out by this report is to take a condensed matter system, the \textit{Bose-Hubbard model}, through this Keldysh machinery and study the behaviour of the resultant classical system. We expected the parameters of the BH model to be good analogous candidates for parameters describing human population dynamics.\\
 
-While we got nice dynamical systems which obeyed similar regions to the BH model, we saw that the balance between the oscillatory nature of the Langevin equations and the noise was tricky to control to produce the desired behaviour.
+While we got nice dynamical systems which obeyed similar regions to the BH model, we saw that the balance between the oscillatory nature of the Langevin equations and the noise was tricky to control to produce the desired behaviour. This is due to the noise being the driving and dominant force in the Langevin equations which limited the majority of the simulations to be done without noise or with very small amounts of noise.\\
 
+This leaves many open questions on the regions of over and under-damping of the system, as well as questions about noise induced stability \cite{parker_noise_2011}.\\
+
+What this report does discuss is the methods for solving the system of equations numerically on the lattice, as well as identifying the regions of domination of the \textit{hopping term} and the \textit{on-site energy} of the system.\\
+
+We go on to discuss how to produce attractive dynamics using the on-site energy and how this could be used to model cities is full parameter fitted simulation.\\
+
+Finally we look at the analytical eigenvalues of the lattice matrix equation to see if they agree with our simulations.
 
 % The study of non-equilibrium systems and stochastic methods has long lent itself to the study of dynamics of natural systems. Particularly in the case of \textit{metastable states}, which can describe ecological systems \cite{guttal_impact_2007}, plant biology \cite{dodorico_noise-induced_2005} as well as model competing gene alleles \cite{parker_noise_2011}.\\
 %
