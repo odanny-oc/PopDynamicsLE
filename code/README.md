@@ -26,13 +26,13 @@ file-by-file here.
 
 ## Files and subdirectories
 
-- [`plot_style.mplstyle`](plot_style.mplstyle) — shared Matplotlib styling for
+- [`plot_style.mplstyle`](plot_style.mplstyle) - shared Matplotlib styling for
   project plots.
-- [`pyproject.toml`](pyproject.toml) — package name/version, Python minimum,
+- [`pyproject.toml`](pyproject.toml) - package name/version, Python minimum,
   build backend, and package discovery configuration.
-- [`simulations/`](simulations/README.md) — notebooks and script demonstrating
+- [`simulations/`](simulations/README.md) - notebooks and script demonstrating
   lattice evolution, scattering, and Fokker–Planck dynamics.
-- [`tests/`](tests/README.md) — exploratory notebooks and scripts testing
+- [`tests/`](tests/README.md) - exploratory notebooks and scripts testing
   numerical methods and lattice behaviour.
 
 For environment setup and notebook launch commands, see the
