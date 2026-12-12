@@ -29,23 +29,23 @@ with $J$ the hopping amplitude. Generalising to a generic energy profile lattice
  \label{eqconditiononparameters}
 \end{empheq}
 %
-We expect in the regime dominated by hopping to have a uniform distribution throughout the lattice, while when dominated by onsite energy, the sites to be frustrated to the values of higher energy. \Cref{figregimesofenergy} shows the lattice initialised with a Gaussian wave packet perturbation at the centre evolved with varying nearest neighbour hopping amplitude and energy profile, with open-boundary conditions (hard walls as edges). The energy profile shape is ordered in an on off pattern, shown in \cref{figenergyprofile}, where the on is of amplitude $\Delta \varepsilon$.
+We expect in the regime dominated by hopping to have a uniform distribution throughout the lattice, while when dominated by on-site energy, the sites to be confined to the values of higher energy. This is because the matrix $\mathbf{M}$ depends on -$\mathbf{E}$. Therefore a higher values of energy lower the eigenvalues of $\mathbf{M}$. \Cref{figregimesofenergy} shows the lattice initialised with a Gaussian wave packet perturbation at the centre evolved with varying nearest neighbour hopping amplitude and energy profile, with open-boundary conditions (hard walls as edges). The energy profile shape is ordered in an on off pattern, shown in \cref{figenergyprofile}, where the on is of amplitude $\Delta \varepsilon$.
 %
 \begin{figure}[H]
     \centering
     \includesvg[width=0.7\linewidth]{../../images/parameter_sweep.svg}
     \captionsetup{font=footnotesize}
-    \caption{\Cref{eqlangevinequation} numerically simulated using the \textit{Van Loan method} for values of $J=\{0.05, 0.2, 0.4\}$ and a structured energy profile scaled by $\Delta\epsilon = \{0, 0.5, 1\}$, simulation was with no dissipation and no noise. Average magnitude of each site over time calculated from $t = 25$ with total simulation time $t=100$. We can see on the top right, despite the fact the energy is higher, with small hopping the energy is not transferred to all the sites and not all the bands are filled. We see the consequence of the open-boundary conditions with the fact that the sides of all the lattices are less filled. This is because the sides have fewer neighbours, there is a lower probability, with uniform hopping, that energy is transferred to them.}
+    \caption{\Cref{eqlangevinequation} numerically simulated using the \textit{Van Loan method} for values of $J=\{0.05, 0.2, 0.4\}$ and a structured energy profile scaled by $\Delta\varepsilon = \{0, 0.5, 1\}$, simulation was with no dissipation and no noise, $\mu = -3$ to ensure \cref{eqconditiononparameters}. Average magnitude of each site over time calculated from $t = 25$ with total simulation time $t=100$. We can see on the top right, despite the fact the energy is higher, with small hopping the field is not transferred to all the sites and not all the bands are filled. We see the consequence of the open-boundary conditions with the fact that the sides of all the lattices are less filled. This is because the sides have fewer neighbours, there is a lower probability, with uniform hopping, that field is transferred to them.}
     \label{figregimesofenergy}
 \end{figure}
 %
 \begin{figure}[H]
     \centering
-    \includesvg[width=0.8\linewidth]{../../images/energy_landscape.svg}
+    \includesvg[width=0.5\linewidth]{../../images/energy_landscape.svg}
     \captionsetup{font=footnotesize}
-    \caption{Energy profile for parameter sweep. We see again that despite the fact that an energy favourable band is at the far right edge, it is never properly filled in any of the simulations to the open-boundary conditions.}
+    \caption{Energy profile for parameter sweep. We see again that despite the fact that an energy favourable band is at the far right edge, it is never properly filled in any of the simulations due to the open-boundary conditions.}
     \label{figenergyprofile}
 \end{figure}
 %
-We see with stronger hopping, the amplitude of the entire system is larger. This is because the system is able to disperse energy more effectively throughout. As the energy increases, the system tries to stay ordered in the energy bands. We note the balance between good hopping and ordered energy, when the energy is ordered but the hopping is low, the system cannot follow the energy profile as it does not have sufficient energy to move into the bands. When the hopping is too high, the system jumps between the bands too often and favours going towards the centre, as those points have more neighbours, increasing the chances that energy is transferred. This is why the system to follow the energy profile \cref{figenergyprofile} is $J=0.2$ and $\Delta \varepsilon = 1$.
+We see with stronger hopping, the amplitude of the entire system is larger. This is because the system is able to disperse the field more effectively throughout. As the energy increases, the system tries to stay ordered in the bands. We note the balance between good hopping and ordered energy, when the energy is ordered but the hopping is low, the system cannot follow the energy profile as it does not have sufficient momentum to move into the bands. When the hopping is too high, the system jumps between the bands too often and favours going towards the centre, as those points have more neighbours, increasing the chances that some field is transferred. This is why the system to follow the energy profile, \cref{figenergyprofile}, the closest is $J=0.2$ and $\Delta \varepsilon = 1$.
 \end{document}

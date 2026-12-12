@@ -19,7 +19,7 @@ $\mathbf{Y} = \begin{pmatrix} X \\ V \end{pmatrix}$, we obtain
     = \mathbf{L}\mathbf{Y},
     \qquad \text{with } \mathbf{L} = \begin{pmatrix} \mathbf{0}_n & \mathbf{I}_n \\ -\mathbf{M}^2 & -\mathbf{M}\boldsymbol{\Gamma} \end{pmatrix}.
 \end{equation}
-A direct integration over a time step $\Delta t$ gives the exact solution
+A direct integration over a time step $\Delta t$ gives the exact solution 
 \begin{equation}
     \mathbf{Y}(t+\Delta t) = e^{\mathbf{L}\Delta t}\,\mathbf{Y}(t).
 \end{equation}
@@ -50,7 +50,7 @@ or, in discrete form,
 
 \subsection{Covariance of the noise term}
 
-The covariance matrix of $\boldsymbol{\eta}_k$ is defined by
+The covariance matrix of $\boldsymbol{\eta}_k$ is defined by \cite{dahdah_discretization_2025}
 \begin{equation}
     \mathbf{C} = \mathbb{E}\bigl\langle\boldsymbol{\eta}_k\boldsymbol{\eta}_k^T\bigr\rangle.
 \end{equation}

@@ -1,9 +1,6 @@
 # Lattice Population Dynamics
 
-This project studies population-like fields on a lattice using stochastic
-dynamics derived from Keldysh field theory. The numerical work uses Langevin
-equations and the Fokker–Planck equation to explore hopping, energy landscapes,
-noise, dissipation, and lattice-mode frequencies.
+This project studies population-like fields on a lattice using stochastic dynamics derived from Keldysh field theory. The numerical work uses Langevin equations to explore hopping, energy landscapes, noise, dissipation, and lattice-mode frequencies.
 
 ## Set up the Python environment
 

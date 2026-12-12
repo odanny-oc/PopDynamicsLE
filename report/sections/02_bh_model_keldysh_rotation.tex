@@ -34,7 +34,7 @@ We begin with defining and describing the principal model the \textit{Bose-Hubba
     \label{eqbose-hubbard}
 \end{empheq}
 %
-The BH model describes lattice sites occupied by bosons which obey four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the on-site contact repulsion term, $\mu$ the chemical potential, and $\epsilon_i$, which is the specific on-site energy.\\
+The BH model describes lattice sites occupied by bosons which are governed by four key parameters, $J$ the hopping term, this term describes the strength in which boson are likely to hop to neighbouring sites, $U$ the on-site contact repulsion term, $\mu$ the chemical potential, and $\epsilon_i$, which is the specific on-site energy.\\
 
 The parameters of the system are broadly understood in the context of human migration as measures of ease of movement, geographic topology, and economic conditions. The clearest examples are $J$ which dictates how easy it is for neighbours to move into adjacent lattice sites, and $\epsilon_i$ which could be either favourable, or poor, economic conditions, or topology, like mountains or valleys. It is also chosen over the fermionic model as a charge parameter would be difficult to justify.\\
 
@@ -54,7 +54,7 @@ This means we have, for the BH model,
 %
 The goal, to reduce this to a set of classical equations, means we must remove the imaginary part as the fields $\phi_i$ are complex in general. We then need some way to take a classical limit to remove the quantum effects. This can be done by using a series of techniques to manipulate \cref{eqbosehubbardkeldyshaction} into a form such that the imaginary part can be integrated out in the \textit{partition function}, leading to an equivalent action.\\
 
-First, to simplify our model, we take the limit where $U$ goes to zero. This is equivlant to using a \textit{mean field theory} as a MFT $U$ only adds other quadratic terms, meaning that we account for this in the model with $\epsilon_i$. Next we decompose each field into its real and imaginary parts
+First, to simplify our model, we take the limit where $U$ goes to zero. This is equivalent to using a \textit{mean field theory} as a MFT $U$ only adds other quadratic terms, meaning that we account for this in the model with $\epsilon_i$. Next we decompose each field into its real and imaginary parts
 %
 \begin{flalign}
     \phi_i(t) = a X_i(t) + i b P_i(t).
@@ -86,7 +86,7 @@ Looking at the \textit{partition function} with $\tilde{X}_i = a \sqrt{2} X_i$ a
         %
         \begin{flalign}
             \begin{aligned}
-                Z &= \int D[X, P] e^{-\frac{i}{2} \sum_{ij}\tilde{X}_i M_{ij}\tilde{X}_j} e^{- \frac{i}{2}\sum_{ij} \tilde{P}_i A_{ij} \tilde{P}_j + i\sum_k \dot{\tilde{X}}_k \tilde{P}_k},\\
+                Z &= \int D[X, P] e^{-\frac{i}{2} \sum_{ij}\tilde{X}_i M_{ij}\tilde{X}_j} e^{- \frac{i}{2}\sum_{ij} \tilde{P}_i M_{ij} \tilde{P}_j + i\sum_k \dot{\tilde{X}}_k \tilde{P}_k},\\
                 Z &=  \int D[X] e^{\frac{i}{2} \dot{\tilde{X}}_i (M^{-1})_{ij} \dot{\tilde{X}}_j - \frac{i}{2} \tilde{X}_i M_{ij}\tilde{X}_j},
             \end{aligned}
             \label{eqbhgaussianintegral}
@@ -122,10 +122,10 @@ By coupling the system to a thermal bath of harmonic oscillators, and taking the
 %
 \begin{flalign}
     S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ -\ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}}_j \right],
-    \label{eqbosehubbardfeynmankeldyshaction}
+    \label{eqbosehubbardfeynmankeldyshactiondiss}
 \end{flalign}
 %
-with $\Gamma = \text{diag}(\gamma_i)$ where each site has its own dissipation $\gamma_i$. By following Section 4.1 in Kamenev \cite{kamenev_field_2011}, we perform a \textit{Hubbard-Stratonovich} transformation on \cref{eqbosehubbardfeynmankeldyshaction} for each site with auxiliary field $\xi_i$. By varying the action with respect to the quantum field we get out final equation in the form
+with $\Gamma = \text{diag}(\gamma_i)$ where each site has its own dissipation $\gamma_i$. By following Section 4.1 in Kamenev \cite{kamenev_field_2011}, we perform a \textit{Hubbard-Stratonovich} transformation on \cref{eqbosehubbardfeynmankeldyshactiondiss} for each site with auxiliary field $\xi_i$. By varying the action with respect to the quantum field we get out final equation in the form
 %
 \begin{empheq}[box = \shadowbox*]{align}
     \ddot{X}^{\text{cl}} = - \mathbf{M}^2 X^{\text{cl}} - \mathbf{M} \Gamma \dot{X}^{\text{cl}} + \mathbf{M}\Sigma(t),

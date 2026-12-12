@@ -1,7 +1,6 @@
 \documentclass[../../numerical_physics_report.tex]{subfiles}
 \begin{document}
 
-\paragraph{Equation of motion.}
 Without noise, the field on the $N=L^2$ sites obeys
 \begin{equation}
 \ddot{\mathbf X} = -\mathbf M^2 \mathbf X - \gamma \mathbf M \dot{\mathbf X},\qquad \mathbf M=-\big(\mathbf J+\mathrm{diag}(\boldsymbol\epsilon+\mu)\big),
@@ -11,7 +10,6 @@ where $\mathbf J$ is the nearest-neighbour hopping matrix (its non-zero entries 
 \ddot x_k+\gamma a_k\,\dot x_k+a_k^2\,x_k=0 .
 \end{equation}
 
-\paragraph{Frequency of one mode.}
 With the ansatz $x_k\propto e^{st}$ we get $s^2+\gamma a_k s+a_k^2=0$, hence
 \begin{equation}
 s=a_k\,\frac{-\gamma\pm i\sqrt{4-\gamma^2}}{2}
@@ -32,16 +30,16 @@ where the last step expands $\cos k\simeq1-k^2/2$ for small $k$. The lowest eige
 \omega(\mathbf k)=a(\mathbf k)\sqrt{1-\gamma^2/4},\qquad
 \omega_0=a_0\sqrt{1-\gamma^2/4},
 \end{equation}
-where $\omega_0$ is the lowest frequency of the lattice. (We have seen before that stability requires $a_0>0$, i.e. $\mu+4J+\epsilon<0$, otherwise the field grows exponentially.)
+where $\omega_0$ is the lowest frequency of the lattice. (We have seen before that stability requires $a_0>0$, i.e. $\mu+4J+\epsilon<0$, otherwise the matrix $\mathbf{M}$ is not positive definite.)
 \\
 
-\paragraph{Excited modes.} The modes $\mathbf e_{\mathbf k}$ form a basis, so the initial field can be written as a sum of modes,
+The modes $\mathbf e_{\mathbf k}$ form a basis, so the initial field can be written as a sum of modes,
 \begin{equation}
 \mathbf X(0)=\sum_{\mathbf k} c_{\mathbf k}\,\mathbf e_{\mathbf k},\qquad c_{\mathbf k}=\langle \mathbf e_{\mathbf k},\mathbf X(0)\rangle .
 \end{equation}
 Each mode then evolves on its own as $x_k(t)=c_k e^{-a_k\gamma t/2}\cos(\omega_k t+\varphi_k)$ (with zero initial velocity). A mode is called \emph{excited} when its coefficient $c_{\mathbf k}$ is not negligible: it is present in the motion and produces a peak in the spectrum, at frequency $\omega(\mathbf k)$, with power proportional to $|c_{\mathbf k}|^2$. A mode with $c_{\mathbf k}=0$ is never excited (without noise), and its frequency never appears. The initial condition therefore decides \emph{which} frequencies are present, while the matrix $\mathbf M$ decides \emph{what} those frequencies are. This is also why all sites show the same spectral peaks: every site is a superposition of the same excited modes, $X_i(t)=\sum_k e_k(i)\,x_k(t)$, only the weights $e_k(i)c_k$ differ from site to site.
 
-\paragraph{Link with the width $\sigma$ of the Gaussian.} For $\mathbf X(\mathbf r,0)=\exp(-r^2/2\sigma^2)$, the Fourier transform of a Gaussian is a Gaussian:
+For $\mathbf X(\mathbf r,0)=\exp(-r^2/2\sigma^2)$, the Fourier transform of a Gaussian is a Gaussian:
 \begin{equation}
 c_{\mathbf k}\propto e^{-\sigma^2k^2/2},\qquad |c_{\mathbf k}|^2\propto e^{-\sigma^2k^2}.
 \end{equation}
@@ -57,10 +55,8 @@ Using $\omega(\mathbf k)\simeq\omega_0+J\sqrt{1-\gamma^2/4}\,k^2$ and the weight
 \langle\omega\rangle-\omega_0\simeq\frac{J\sqrt{1-\gamma^2/4}}{\sigma^2}.
 \end{equation}
 
-\paragraph{Boundary effect.}
-The lattice has open boundaries: a site on an edge has only 3 neighbours instead of 4 (2 in a corner), as if the field were reflected at the border. The uniform mode is then no longer an exact eigenvector of $\mathbf M$, and the lowest eigenvalue is slightly above the periodic value $a_0=-\mu-4J-\epsilon$, by $\simeq2J\big(\pi/(L+1)\big)^2\simeq0.012$ for $L=40$. The shifts $\langle\omega\rangle-\omega_{\min}$ are measured with respect to this lowest eigenvalue, whereas the formula $J/\sigma^2$ is computed with respect to $a_0$.
+The lattice has open boundaries: a site on an edge has only 3 neighbours instead of 4 (2 in a corner), as if the field were at a hard wall at the border. The uniform mode is then no longer an exact eigenvector of $\mathbf M$, and the lowest eigenvalue is slightly above the periodic value $a_0=-\mu-4J-\epsilon$, by $\simeq2J\big(\pi/(L+1)\big)^2\simeq0.012$ for $L=40$. The shifts $\langle\omega\rangle-\omega_{\min}$ are measured with respect to this lowest eigenvalue, whereas the formula $J/\sigma^2$ is computed with respect to $a_0$.
 
-\paragraph{Protocol of self-consistency tests.}
 $40\times40$ lattice, open boundary conditions, $J=1$, $\epsilon=0$ (uniform energy lattice), $\mu=-8$ (so $a_0=4$), $\gamma=0$ so no dissipation, no noise, $dt=0.05$, duration $T=300$ (frequency resolution $2\pi/T\simeq0.02$), $\sigma\in\{2,2.5,3,3.5,4,5,6,7,8\}$. For each $\sigma$ we compute the power spectrum $|\hat X_i(\omega)|^2$ of every site, average it over the sites, and compute the mean frequency $\langle\omega\rangle$. The shifts are measured with respect to the lowest eigenvalue of $\mathbf M$ ($\omega_{\min}\simeq4.0117$). We compare them with (i) the prediction using the exact lattice eigenvalues, $\sum_k c_k^2\omega_k/\sum_k c_k^2-\omega_{\min}$ and (ii) the continuum formula above (with $\gamma=0$, $\langle\omega\rangle-\omega_0\simeq J/\sigma^2$).
 
 \begin{table}[H]
@@ -93,6 +89,7 @@ $\sigma$ & $\langle\omega\rangle-\omega_{\min}$ (FFT) & exact lattice modes & co
 \centering
 \includegraphics[width=0.6\textwidth]{shift_vs_sigma.png}
 \caption{Shift of the mean frequency versus $1/\sigma^2$: FFT measurement, exact lattice modes, continuum prediction and linear fit.}
+\label{figmeanfrequencyshift}
 \end{figure}
 
 
@@ -102,15 +99,14 @@ $\sigma$ & $\langle\omega\rangle-\omega_{\min}$ (FFT) & exact lattice modes & co
 \caption{Spectrum of the sites ($\sigma=4$, one site out of four), coloured by distance to the centre (light blue: close, dark blue: far). All sites share the same peaks; only the amplitudes differ.}
 \end{figure}
 
-\paragraph{Conclusions.}
 \begin{enumerate}
 \item The frequencies are those of the eigenmodes of $\mathbf M$: $\omega(\mathbf k)=a(\mathbf k)\sqrt{1-\gamma^2/4}$, with lowest value $\omega_0=(-\mu-4J-\epsilon)\sqrt{1-\gamma^2/4}$ for periodic boundaries. They are collective properties of the lattice, not of individual sites.
 \item The initial condition selects which modes are excited. For a Gaussian of width $\sigma$, the excited wavevectors satisfy $|\mathbf k|\lesssim1/\sigma$, so a narrower Gaussian produces a broader spectrum extending to higher frequencies, while the spectral edge stays at the lowest eigenvalue.
-\item The mean frequency shift scales as $1/\sigma^2$ (Figure 2), as predicted. The FFT measurement agrees with the exact lattice modes to 4 digits. The constant gap with $J/\sigma^2$ is due to the boundaries (see above), so the small-$k$ expansion is accurate here.
+\item The mean frequency shift scales as $1/\sigma^2$ (\cref{figmeanfrequencyshift}), as predicted. The FFT measurement agrees with the exact lattice modes to 4 digits. The constant gap with $J/\sigma^2$ is due to the boundaries (see above), so the small-$k$ expansion is accurate here.
 \item Measuring $\omega_{\min}$ gives $a_0$ (hence $\mu+\epsilon+4J$ if $\gamma$ is known).
 \end{enumerate}
 
-\paragraph{Limits.} These results hold for uniform parameters, no damping and no noise. With noise, all modes are excited, so the spectrum depends less on $\sigma$. With energy disorder, the modes are different and our previous predictions do not hold. Here is an example with an added energy point in the lattice.
+These results hold for uniform parameters, no damping and no noise. With noise, all modes are excited, so the spectrum depends less on $\sigma$. With energy disorder, the modes are different and our previous predictions do not hold. Here is an example with an added energy point in the lattice.
 
 \begin{figure}[H]
 \centering
@@ -118,6 +114,6 @@ $\sigma$ & $\langle\omega\rangle-\omega_{\min}$ (FFT) & exact lattice modes & co
 \caption{Shift of the mean frequency versus $1/\sigma^2$ when we add an energy point on the lattice: FFT measurement, exact lattice modes, continuum prediction and linear fit.}
 \end{figure}
 
-\noindent With the energy point, the $a(\mathbf k)$ are not following the $1/\sigma^2$ trend because the energy point changed the eigenvalues and $M$ is not symmetric anymore so our previous model is not valid.
+\noindent With the energy point, the $a(\mathbf k)$ are not following the $1/\sigma^2$ trend because the equations do not decouple in the same way as the energy is no longer uniform, so our previous model is not valid.
 
 \end{document}

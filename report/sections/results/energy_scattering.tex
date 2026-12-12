@@ -1,23 +1,22 @@
 \documentclass[../../numerical_physics_report.tex]{subfiles}
 \begin{document}
-    Next, we investigate how a Gaussian distribution of the initial field, interacts with a Gaussian energy defect. The initial state and energy profile are plotted below on a lattice of size $L=20$. We evolve this initial state with very small noise and dissipation in the given energy profile, and a control with uniform energy distribution. Given the regime test, we expect to see the accumulation of the field around the energy site.\\
+    Next, we investigate how a Gaussian distribution of the initial field, interacts with a Gaussian energy defect. The initial state and energy profile are plotted below on a lattice of size $L=20$ and with a chemical potential of $\mu = -4$. We evolve this initial state with very small noise and dissipation in the given energy profile, and a control with uniform energy distribution. Given the regime test, we expect to see the accumulation of the field around the energy site.\\
 
 \begin{figure}[H]
     \centering
     \includesvg[width=\linewidth]{defect_energy_profile.svg}
     \captionsetup{font=footnotesize}
-    \caption{The energy profile for the defect. The Gaussian is radial in $X$ and $Y$, has a width of $\sigma = 2$, and is centred at the point $(10, 8)$. The initial state is centred at $(5, 6)$, and has a width of $\sigma = 1$. The defect is plotted here as a contour to inspire the reader to think of the energy landscape as a topological one, the defect acting as a sink or a valley that the population falls into.}
+    \caption{The energy profile for the defect. The Gaussian is radial in $X$ and $Y$, has a width of $\sigma = 2$, and is centred at the point $(10, 8)$. The initial state is centred at $(6, 5)$, and has a width of $\sigma = 1$. The defect is plotted here as a contour to inspire the reader to think of the energy landscape as a topological one, the defect acting as a sink or a valley that the population falls into.}
     \label{figenergydefect}
 \end{figure}
 %
-
-The simulation is ran in timesteps of $dt = 0.05$ to a time of $t=20$. Below are snapshots of the fields at a sample of timesteps.\\
+The simulation is run in timesteps of $dt = 0.05$ to a time of $t=20$. Below are snapshots of the fields at a sample of timesteps.\\
 
 \begin{figure}[H]
     \centering
     \includesvg[width=\linewidth]{defect_simulation_multiple_time.svg}
     \captionsetup{font=footnotesize}
-    \caption{The control (top) and defect (bottom) lattice simulations at time 10 to time 20, with small noise amplitude $T= 0.01$ and small dissipation amplitude $\gamma = 0.01$ (the dissipation per site $\gamma_i$ is a random sampling). The average \cref{figdefectaveragesites}, is take from time 10 to 20 to avoid burn in and to alias out the initial fluctuation of the system. We see the defect simulation is drawn towards the defect while the control disperses and dissipates away.}
+    \caption{The control (top) and defect (bottom) lattice simulations at time 10 to time 20, with small noise amplitude $T= 0.01$ and small dissipation amplitude $\gamma = 0.01$ (the dissipation per site $\gamma_i$ is a random sampling). The average \cref{figdefectaveragesites}, is taken from time 10 to 20 to avoid burn in and to average out the initial fluctuation of the system. We see the defect simulation is drawn towards the defect while the control disperses and dissipates away.}
     \label{figsnapshots}
 \end{figure}
 %
@@ -32,6 +31,7 @@ By averaging each position over time we can compare where the values that experi
     \label{figdefectaveragesites}
 \end{figure}
 %
+
 To see this effect over time we can plot 1D slices of the distribution over time around where the field is accumulated in the figure above. Below we take slices at the location of the maximum value in the average plot over time. We see compared to the control, the peak in the vertical and horizontal slices drifts towards the maximum over time.
 %
 \begin{figure}[H]
@@ -50,4 +50,5 @@ To see this effect over time we can plot 1D slices of the distribution over time
     \label{fig1ddefect}
 \end{figure}
 %
+\pagebreak
 \end{document}
