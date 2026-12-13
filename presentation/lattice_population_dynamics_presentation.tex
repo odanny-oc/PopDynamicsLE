@@ -86,32 +86,40 @@ giveninits=true
         \setbeamertemplate{footline}{}
         \begin{frame}
             \titlepage
+            \begin{figure}[H]
+                  \begin{tikzpicture}[remember picture, overlay]
+                    \node[anchor=south west, inner sep=0cm, xshift=1.3cm, yshift=0.5cm]
+                      at (current page.south west)
+                      {\includesvg[width=0.4\linewidth]{./images/ip_paris_logo_full.svg}};
+                  \end{tikzpicture}
+            \end{figure}
         \end{frame}
     \endgroup
 }
 
 \newcommand{\flowchart}[1]{%
   \begin{center}
-    \ifnum#1=1 \alert{The Classical Limit} \else The Classical Limit \fi
+    \ifnum#1=1 \alert{Bose-Hubbard Model} \else Bose-Hubbard Model \fi
     \\ $\downarrow$ \\
-    \ifnum#1=2 \alert{The Langevin Equation} \else The Langevin Equation \fi
+    \ifnum#1=2 \alert{Keldysh Field Theory in the Classical Limit} \else Keldysh Field Theory in the Classical Limit \fi
     \\ $\downarrow$ \\
-    \ifnum#1=3 \alert{The Fokker--Planck Equation} \else The Fokker--Planck Equation \fi
+    \ifnum#1=3 \alert{The Langevin Equation} \else The Langevin Equation \fi
     \\ $\downarrow$ \\
-    \ifnum#1=4 \alert{Population Dynamics} \else Population Dynamics \fi
+    \ifnum#1=4 \alert{Numerical Model} \else Numerical Model \fi
   \end{center}
 }
 
 
-\title{Lattice Population Dynamics}
+\title{Numerical Models Towards Lattice Population Dynamics}
 
 \setbeamercolor{author}{fg=white}
 \setbeamercolor{date}{fg=white}
 % \addtobeamertemplate{title background}{\pgfsetfillopacity{0.7}}{\pgfsetfillopacity{1}}
 \author{
     O. Daniel O'Carroll \& Ja\"im\'e Fran\c{c}ois}
-\date{\today}
-\institute[]{Institut Polytechnique de Paris}
+\date{Tue Dec 15, 2026}
+% \institute[]{Institut Polytechnique de Paris}
+%
 \begin{document}
 \maketitle
 

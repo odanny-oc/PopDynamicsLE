@@ -2,6 +2,9 @@
 \begin{document}
 \section{Quantum System to Classical Equations}
 %
+\begin{frame}[c]{Roadmap}
+    \only<1>{\flowchart{0}}
+\end{frame}
 \begin{frame}{The Bose--Hubbard Model~\cite{fisher_boson_1989}}
     %
     \beamereq{Bose--Hubbard Hamiltonian}
@@ -16,9 +19,8 @@
     \end{flalign}
     %
         }
-    \pause
     %
-    \begin{itemize}[<+->]
+    \begin{itemize}
         \item $J$: hopping amplitude between neighbouring sites, models migration.
         \item $U$: on-site interaction energy, models local competition ($U>0$) 
         or cooperation ($U<0$).
@@ -27,40 +29,55 @@
         heterogeneity across the lattice.
     \end{itemize}
 \end{frame}
-\begin{frame}[c]{Keldysh Rotation}
-\only<1>{
-    %
-    \beamereq{Keldysh Action}
-        {
-    %
-    \begin{flalign}
-        S = \int_{\mathcal{C}} dt \,\, \vec{\phi}_{K}^{\dagger} G^{-1} \vec{\phi}_{K}.
-        \label{eqkeldyshaction}
-    \end{flalign}
-    %
-    where
+%
+\begin{frame}[c]{Keldysh Action for the Bose--Hubbard Model}
+%
+\beamereq{Keldysh Action}
+    {
+    Using \textit{coherent states} $\hat{a}\ket{\phi} = \phi \ket{\phi}$ we define $\bra{\phi}\hat{H}\ket{\phi} = H(\phi, \bar{\phi})$ and the \textit{Keldysh action} (neglecting repulsion).
     %
     \begin{flalign}
-        \vec{\phi}_K = \dfrac{1}{\sqrt{2}}\begin{pmatrix}
-            \phi_+ + \phi_-\\[10pt]
-            \phi_+ - \phi_-
-        \end{pmatrix}
-        \equiv \dfrac{1}{\sqrt{2}}\begin{pmatrix}
-            \phi^{\text{cl}}\\
-            \phi^{\text{q}}
-        \end{pmatrix}, \hspace{15pt}
-        G = 
-        \begin{pmatrix}
-            G^K & G^R\\
-            G^A & 0
-        \end{pmatrix}.
-        \label{eqkeldyshvector}
+        S[\bar{\phi}, \phi] = \int dt \, \left[ \sum_i \bar{\phi}_i i\partial_t \phi_i + \sum_{\left\langle p, q \right\rangle} J_{pq} \bar{\phi}_p \phi_q + \mu \bar{\phi}_i\phi_i + \epsilon_i \bar{\phi}_i\phi_i\right].
+     \label{eqbosehubbardkeldyshaction}
     \end{flalign}
     %
-        }
-    %
-}
+    }
+%
 \end{frame}
+% \begin{frame}[c]{Keldysh Rotation}
+% \only<1>{
+%     %
+%     \beamereq{Keldysh Action}
+%         {
+%     %
+%     \begin{flalign}
+%         S = \int_{\mathcal{C}} dt \,\, \vec{\phi}_{K}^{\dagger} G^{-1} \vec{\phi}_{K}.
+%         \label{eqkeldyshaction}
+%     \end{flalign}
+%     %
+%     where
+%     %
+%     \begin{flalign}
+%         \vec{\phi}_K = \dfrac{1}{\sqrt{2}}\begin{pmatrix}
+%             \phi_+ + \phi_-\\[10pt]
+%             \phi_+ - \phi_-
+%         \end{pmatrix}
+%         \equiv \dfrac{1}{\sqrt{2}}\begin{pmatrix}
+%             \phi^{\text{cl}}\\
+%             \phi^{\text{q}}
+%         \end{pmatrix}, \hspace{15pt}
+%         G = 
+%         \begin{pmatrix}
+%             G^K & G^R\\
+%             G^A & 0
+%         \end{pmatrix}.
+%         \label{eqkeldyshvector}
+%     \end{flalign}
+%     %
+%         }
+%     %
+% }
+% \end{frame}
 \begin{frame}[c]{Connection to Classical Stochastic Systems}
 %
 \only<1>{
@@ -72,7 +89,7 @@
     \label{eqrealandimaginaryfield}
 \end{flalign}
 %
-We can repeat the procedure above with real field $X(t)$
+After some algebra, letting $J$ be symmetric, and integrating out the imaginary part of the field $P(t)$ using $Z = \int D[X, P] e^{iS[X,P]}$, we obtain the \textit{Feynman-Keldysh action}.
     }
 %
 }
@@ -82,25 +99,22 @@ We can repeat the procedure above with real field $X(t)$
         {
     %
     \begin{flalign}
-        S = \int dt \,\, \vec{X}^T D^{-1} \vec{X}
+        S[X] = \sum_{ij}\int dt\, [\dot{X}_i (M^{-1})_{ij} \dot{X}_j - X_i M_{ij} X_j].
         \label{eqfeynmankeldyshaction}
     \end{flalign}
     %
     where
     %
     \begin{flalign}
-        \vec{X} = \dfrac{1}{4}\begin{pmatrix}
-            X^+ + X^-\\[10pt]
-            X^+ - X^-
-        \end{pmatrix} \equiv 
-        \begin{pmatrix}
-            X^{\text{cl}}\\
-            X^{\text{q}}
-        \end{pmatrix} \hspace{15pt}
-        D = \begin{pmatrix}
-            D^K & D^R\\
-            D^A & 0
-        \end{pmatrix}
+        % \vec{X} = \dfrac{1}{4}\begin{pmatrix}
+        %     X^+ + X^-\\[10pt]
+        %     X^+ - X^-
+        % \end{pmatrix} \equiv 
+        % \begin{pmatrix}
+        %     X^{\text{cl}}\\
+        %     X^{\text{q}}
+        % \end{pmatrix} \hspace{15pt}
+        M_{ij} = - J_{ij} - \delta_{ij}(\epsilon_j + \mu)
         \label{eqkeldyshrealfieldgreens}
     \end{flalign}
     %
@@ -109,119 +123,84 @@ We can repeat the procedure above with real field $X(t)$
 }
 \end{frame}
 
+\begin{frame}[c]{Keldysh Rotation \& Contour Idea}
+The \textit{Keldysh contour} is the quantum field theory solution for non-equilbrium systems, where is combines forward and reverse time-ordering on a contour.
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.8\linewidth]{./images/keldyshcontour.svg}
+    \label{figkeldyshcontour}
+\end{figure}
+%
+This allows us to break up the Feynman-Keldysh action into their forward and backward branches
+%
+%
+\begin{flalign}
+    S[X] = S[X^+] - S[X^-].
+    \label{eqfkactioncontour}
+\end{flalign}
+%
+    with $X^+$ on the forward branch of the contour and $X^-$ on the backward branch.
+%
+\end{frame}
+\begin{frame}[c]{Keldysh Rotation}
+    By using this formula and redefining the fields as
+    %
+    \begin{flalign}
+            X^{\text{cl}} = \dfrac{1}{2}(X^+ + X^-) \hspace{20pt} X^{\text{q}} = \dfrac{1}{2}(X^+ - X^-).
+    \label{eqkeldyshrotation}
+    \end{flalign}
+    %
+    Furthermore, we couple each site to an Ohmic bath at first order in $X^{\text{q}}$
+%
+\beamereq{Keldysh Rotated Bose--Hubbard Action}
+    {
+%
+\begin{flalign}
+        S[X^{\text{cl}}, X^{\text{q}}] = \sum_{ij} \int dt \,\, \left[ -\ddot{X}^{\text{cl}}_i (M^{-1})_{ij} X^{\text{q}}_j - {X}^{\text{cl}}_i M_{ij} X^{\text{q}}_j - \dot{X}^{\text{cl}}_i \Gamma_{ij} X^{\text{q}}_j \right],
+    \label{eqkeldyshrotbhaction}
+\end{flalign}
+%
+    With $\Gamma = \text{diag}(\gamma_i)$ the dissipation per site.
+    }
+%
+\end{frame}
+\begin{frame}[c]{Hubbard--Stratonovich Transformation \& Langevin Equations}
+    By performing a Hubbard--Stratonovich on the system we can account for the terms which are second order in $X^{\text{q}}$ using an auxiliary field per site $\xi_i$. We can then vary the action with respect to $X^{\text{q}}$ which results in the \textit{Langevin Equations}
+    %
+    \beamereq{Langevin Equations for the Lattice}
+        {
+    %
+    \begin{flalign}
+        \ddot{X}^{\text{cl}} = - \mathbf{M}^2 X^{\text{cl}} - \mathbf{M} \Gamma \dot{X}^{\text{cl}} + \mathbf{M}\Sigma(t),
+ \label{eqlangevinequation}
+    \end{flalign}
+    %
+    with $\Sigma = \text{diag}(\xi_i)$ with $\left\langle \xi_i(t) \xi_j(t') \right\rangle = 2T \gamma_i \delta_{ij} \delta(t-t')$ which is a fluctuation-dissipation relation for white noise.
+        }
+    %
+\end{frame}
 \begin{frame}
     \flowchart{0} 
 \end{frame}
-
-\begin{frame}
-    \flowchart{1}
-\end{frame}
-
-\begin{frame}{Classical Limit of the Keldysh Action}
-\begin{itemize}[<+->]
-\item Assuming that the \textbf{quantum fluctuations} are small ($X^{\text{q}} \ll X^{\text{cl}}$) the \textbf{Feynman-Keldysh action}~\cite{kamenev_field_2011} reduces to a classical dissipative action of a particle connected to an \textbf{Ohmic bath},
-\begin{equation*}
-    S_{\text{diss}}[X^{\text{cl}},X^{\text{q}}]=\int^{+\infty}_{-\infty} \text{d} t \,\left[-2X^{\text{q}}\left(\ddot X^{\text{cl}}+\gamma \dot X^{\text{cl}}+V'(X^{\text{cl}})\right)+4i\gamma T(X^{\text{q}})^2\right].
-\end{equation*}
-\item First term: deterministic dynamics.
-\item Second term: thermal fluctuations.
-\item $S[X^{\text{cl}},0]=0$ (Keldysh symmetry) ensures probability conservation.
-\item Classical limit: quantum fluctuations are neglected while thermal fluctuations remain.
-\end{itemize}
-\end{frame}
-
-\begin{frame}
-    \flowchart{2}
-\end{frame}
-
-\begin{frame}{The Langevin Equation}
-\begin{itemize}[<+->]
-    \item Applying a Hubbard-Stratonovich transformation~\cite{kamenev_field_2011} introduces an auxiliary Gaussian noise field, $\xi(t)$, yielding the Langevin equation:
-    \begin{equation*}
-    \ddot X^{\text{cl}}=-\gamma \dot X^{\text{cl}}-V'(X^{\text{cl}})+\xi(t). 
-\end{equation*}
-\item Newton's equation acquires:
-\begin{itemize}[<+->]
-\item A friction force ($-\gamma\dot X$).
-\item A stochastic force ($\xi(t)$).
-\end{itemize}
-\item Gaussian white noise satisfies 
-\begin{equation*}
-    \langle\xi(t)\xi(t')\rangle=2\gamma T\delta(t-t').
-\end{equation*}
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}
-\flowchart{3}
-\end{frame}
-
-\begin{frame}{The Fokker--Planck Equation}
-    \begin{itemize}[<+->]
-        \item The Fokker--Planck equation evolves the probability distribution rather than individual trajectories,
-        \begin{equation*}    \partial_t\mathcal P(X,t)=-\partial_X\left[A(X)\mathcal P(X,t)-\partial_X[D(X)\mathcal{P}(X,t)]\right].
-\end{equation*}
-        \item For additive noise, the Fokker--Planck equation can be mapped onto an imaginary-time Schr\"odinger equation~\cite{kamenev_field_2011},
-        \begin{equation*}   \partial_t\Psi(x, t) = -T [-\partial^2_x + W (x)] \Psi(x, t).
-\end{equation*}
-\item The stationary distribution here corresponds to the ground state of $\hat{H}_{\text{Sch}}$.
-    \end{itemize}
-\end{frame}
-
-\begin{frame}
-    \flowchart{4}
-\end{frame}
-
-\begin{frame}{Noise-Induced Stabilisation}
-        \begin{figure}[H]
+\section{Simulations \& Results}\label{sec:simulations_results} % (fold)
+\begin{frame}[c]{Energy Regimes of the Simulation}
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.3\linewidth]{./images/meta.pdf}
+    \includesvg[width=0.5\linewidth]{./images/parameter_sweep.svg}
     \captionsetup{font=footnotesize}
-\vspace{-0.3cm}
-    \caption{Quasi-stationary probability distribution from~\cite{parker_noise_2011}, with $x$ the total population deviation and $y$ the sub-population imbalance.}
-    \label{fignoisestab}
+    \caption{}
+    \label{figparametersweep}
 \end{figure}
-\vspace{-0.6cm}
-    \begin{itemize}[<+->]
-        \item Probability contours together with the probability current.
-        \item The arrows represent the probability current density.
-        \item Noise can stabilise states that would not exist in the deterministic dynamics.
-    \end{itemize}
+%
 \end{frame}
-
-
-\begin{frame}{Future Work: Towards Population Dynamics}
-    \begin{center}
-        Bose--Hubbard Model
-        \\
-        $\downarrow$
-        \\
-        Lattice Hamiltonian
-        \\
-        $\downarrow$
-        \\
-        Obtain Green's Functions
-        \\
-        $\downarrow$
-        \\
-        Fit Parameters
-        \\
-        $\downarrow$
-        \\
-        Predict Population Dynamics
-    \end{center}
-\end{frame}
-
-\begin{frame}{Conclusions}
-
-\begin{itemize}[<+->]
-\item We have developed the theoretical framework connecting Keldysh field theory to classical stochastic dynamics.
-\item The Langevin equation describes individual stochastic trajectories.
-\item The Fokker--Planck equation describes the evolution of the full probability distribution.
-\item These techniques provide a framework for modelling stochastic population dynamics on lattices.
-\item The next step is computing Green's functions for the Bose-Hubbard model and fitting parameters to real population data.
-\end{itemize}
-
+\begin{frame}[c]{Energy Defect}
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{./images/defect_energy_profile.svg}
+    \captionsetup{font=footnotesize}
+    \caption{}
+    \label{figdefectprofile}
+\end{figure}
+%
 \end{frame}
 \end{document}
