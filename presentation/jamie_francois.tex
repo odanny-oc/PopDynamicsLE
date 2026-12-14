@@ -131,23 +131,8 @@
         \item Last term: open boundaries raise $\omega_{\min}$.
     \end{itemize}
 }
-\only<3>{
-    \centering
-    \footnotesize
-    $L = 40$, $J = 0.5$, $\epsilon = 0$, $\gamma = 0$, no noise, $\Delta t = 0.05$, $T_{\text{sim}} = 300$.
-    \vspace{6pt}
 
-    \begin{tabular}{c|cccc}
-        $\sigma$ & FFT & Exact modes & $J/\sigma^2$ & Full formula \\
-        \hline
-        2 & 0.11531 & 0.11531 & 0.1250 & 0.1152 \\
-        3 & 0.04892 & 0.04892 & 0.0556 & 0.0489 \\
-        4 & 0.02514 & 0.02514 & 0.0313 & 0.0251 \\
-        6 & 0.00798 & 0.00798 & 0.0139 & 0.0080 \\
-        8 & 0.00224 & 0.00224 & 0.0078 & 0.0019 \\
-    \end{tabular}
-}
-\only<4>{
+\only<3>{
 \begin{figure}[H]
     \centering
     \includesvg[width=0.8\linewidth]{./images/spectra_vs_sigma.png}
@@ -156,7 +141,7 @@
     \label{figspectrumsigma}
 \end{figure}
 }
-\only<5>{
+\only<4>{
 \begin{figure}[H]
     \centering
     \includesvg[width=0.7\linewidth]{./images/shift_vs_sigma.png}
@@ -165,16 +150,7 @@
     \label{figmeanshift}
 \end{figure}
 }
-\only<6>{
-\begin{figure}[H]
-    \centering
-    \includesvg[width=0.75\linewidth]{./images/spectra_each_site.png}
-    \captionsetup{font=footnotesize}
-    \caption{$\sigma = 4$: all sites share the same peaks, only the amplitudes differ.}
-    \label{figspectrumsites}
-\end{figure}
-}
-\only<7>{
+\only<5>{
 \begin{figure}[H]
     \centering
     \includesvg[width=0.65\linewidth]{./images/shift_vs_sigma_with_energy.png}
@@ -183,6 +159,16 @@
     \label{figmeanshiftdefect}
 \end{figure}
 }
+\end{frame}
+\begin{frame}
+\begin{center}
+\begin{itemize}
+\item Integrate the equation of evolution gives a stochastic term generally difficult to compute exactly
+\item The Van Loan method provides an easy way to get all the evolution parameters including the stochastic term
+\item Verifications were conducted including Covariance tests and frequency tests 
+\item Both tests were conclusives and successful which makes our model credible and can be used for further tests and bigger systems !
+\end{itemize}
+\end{center}
 \end{frame}
 \begin{frame}
 \begin{center}
