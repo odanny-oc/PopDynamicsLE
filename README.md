@@ -43,8 +43,8 @@ installed by `make setup`.
 
 - [`code/`](code/README.md) - the `kftpopdynamics` package, plotting style,
   simulations, and exploratory tests.
-- [`report/`](report/README.md) - the LaTeX research report and its figures.
-- [`presentation/`](presentation/README.md) - the Beamer presentation.
+- [`report/`](report/) - the LaTeX research report and its figures.
+- [`presentation/`](presentation/) - the Beamer presentation.
 
 ## Selected numerical results
 

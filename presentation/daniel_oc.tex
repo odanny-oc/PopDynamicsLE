@@ -5,7 +5,7 @@
 \begin{frame}[c]{Roadmap}
     \only<1>{\flowchart{0}}
 \end{frame}
-\begin{frame}{The Bose--Hubbard Model~\cite{fisher_boson_1989}}
+\begin{frame}{The Bose--Hubbard Model}
     %
     \beamereq{Bose--Hubbard Hamiltonian}
         {
@@ -150,7 +150,7 @@ This allows us to break up the Feynman-Keldysh action into their forward and bac
     \label{eqkeldyshrotation}
     \end{flalign}
     %
-    Furthermore, we couple each site to an Ohmic bath at first order in $X^{\text{q}}$
+    Furthermore, we couple each site to an Ohmic bath at \textbf{first order} in $X^{\text{q}}$
 %
 \beamereq{Keldysh Rotated Bose--Hubbard Action}
     {
@@ -183,24 +183,119 @@ This allows us to break up the Feynman-Keldysh action into their forward and bac
     \flowchart{0} 
 \end{frame}
 \section{Simulations \& Results}\label{sec:simulations_results} % (fold)
+\begin{frame}[c]{Parameter Sweep}
+\begin{columns}
+    \begin{column}[c]{0.5\textwidth}
+        \begin{figure}[H]
+            \centering
+            \includesvg[width=\linewidth]{./images/energy_landscape.svg}
+            \captionsetup{font=footnotesize}
+            \caption{}
+            \label{figorderedenergyprofile}
+        \end{figure}
+        %
+    \end{column}
+    \begin{column}[c]{0.5\textwidth}
+        \begin{itemize}
+            \item Test regions of the simulation where $J$ and $\epsilon_i$ are strong.
+            \item Use ordered on-off energy pattern to see results clearly. Scaled by $\Delta\varepsilon$
+        \end{itemize}
+    \end{column}
+\end{columns}
+\end{frame}
 \begin{frame}[c]{Energy Regimes of the Simulation}
-\begin{figure}[H]
-    \centering
-    \includesvg[width=0.5\linewidth]{./images/parameter_sweep.svg}
-    \captionsetup{font=footnotesize}
-    \caption{}
-    \label{figparametersweep}
-\end{figure}
-%
+\begin{columns}
+    \begin{column}[c]{0.5\textwidth}
+
+        \begin{figure}[H]
+            \centering
+            \includesvg[width=0.9\linewidth]{./images/parameter_sweep.svg}
+            \captionsetup{font=footnotesize}
+            \caption{}
+            \label{figparametersweep}
+        \end{figure}
+        %
+    \end{column}
+    \begin{column}[c]{0.5\textwidth}
+        \begin{itemize}
+            \item Stronger $J$, fields disperses more.
+            \item Stronger $\Delta\varepsilon$, field is more ordered.
+            \item Ordered state breaks down for low $J$ as fields cannot be transferred in to higher energy states.
+            \item Ordered state breaks down for low $J$ as fields cannot be transferred in to higher energy states.
+            \item The high energy line on the right, it not as filled as the rest as they have fewer nearest neighbours.
+        \end{itemize}
+    \end{column}
+\end{columns}
 \end{frame}
 \begin{frame}[c]{Energy Defect}
 \begin{figure}[H]
     \centering
-    \includesvg[width=\linewidth]{./images/defect_energy_profile.svg}
+    \includesvg[width=0.8\linewidth]{./images/defect_energy_profile.svg}
     \captionsetup{font=footnotesize}
     \caption{}
     \label{figdefectprofile}
 \end{figure}
+\vspace{-35pt}
 %
+\begin{itemize}
+    \item Gaussian wave initial state with a higher energy Gaussian defect in the lattice.
+    \item Simulation ran for defect case and control case.
+    \item Noise and diffusion amplitude $\gamma = 0.01$, $T=0.01$.
+\end{itemize}
+\end{frame}
+\begin{frame}[c]{Simulation Over Time}
+    \begin{columns}
+        \begin{column}[c]{0.6\textwidth}
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{./images/defect_simulation_multiple_time.svg}
+    \captionsetup{font=footnotesize}
+    \caption{}
+    \label{figdefectsimulationtime}
+\end{figure}
+%
+\end{column}
+\begin{column}[c]{0.4\textwidth}
+\begin{itemize}
+    \item Defect simulation evolves towards higher energy.
+    \item Control diffuses in place.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}[c]{Average Field Magnitude}
+\vspace{-25pt}
+\begin{figure}[H]
+    \centering
+    \includesvg[width=\linewidth]{./images/defect_average_sites.svg}
+    \captionsetup{font=footnotesize}
+    \caption{}
+    \label{figaveragemagnitudedefect}
+\end{figure}
+%
+\begin{itemize}
+    \item Defect simulation field moves towards the defect.
+    \item The control stays largely around initial state. Average taken from $t=10$ to $t=20$.
+\end{itemize}
+\end{frame}
+\begin{frame}[c]{Defect Simulation}
+  \centering
+  \movie[
+    width=0.8\textwidth,
+    height=0.55\textheight,
+    poster,
+    showcontrols,
+  ]{} {images/defect_simulation.mp4}
+\end{frame}
+\begin{frame}[c]{Summary}
+\begin{itemize}
+    \item Regions of energy matched well with intuition.
+    \item Energy defect act as favourable sites that draw in the outer fields.
+
+    \item Statistical run of defect simulations should be done.
+
+    \item Dependence on distance from the site not investigated.
+
+\end{itemize}
 \end{frame}
 \end{document}
