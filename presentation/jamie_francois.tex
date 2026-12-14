@@ -1,10 +1,189 @@
 \documentclass[./lattice_population_dynamics_presentation.tex]{subfiles}
-
 \begin{document}
 
-% Your slides here!
 
-% section Simulations \& Results (end)
+\section{Van Loan Method for the Langevin Equations}
+%
+\begin{frame}[c]{Van Loan Method}
+\only<1>{
+    With $V = \dot{X}$ and $Y = (X, V)^T$, the Langevin equations become a linear stochastic differential equation.
+    %
+    \beamereq{Stochastic Differential Equation}
+        {
+    \begin{flalign}
+        dY = L Y\, dt + B\, dW_t, \hspace{10pt}
+        L = \begin{pmatrix} 0_n & I_n \\ -M^2 & -M\Gamma \end{pmatrix}, \hspace{10pt}
+        B = \begin{pmatrix} 0_n \\ F \end{pmatrix},
+        \label{eqvlsde}
+    \end{flalign}
+    %
+    with $W_t$ a Wiener process and $F = M\sqrt{2T\Gamma}$.
+        }
+}
+\only<2>{
+    \beamereq{Exact Time Step}
+        {
+    \begin{flalign}
+        Y_{k+1} = e^{L\Delta t} Y_k + \eta_k, \hspace{15pt}
+        \eta_k = \int_{t_k}^{t_{k+1}} e^{L(t_{k+1}-s)} B\, dW_s
+        \label{eqvlstep}
+    \end{flalign}
+        }
+    %
+    \beamereq{Noise Covariance (It\^o isometry)}
+        {
+    \begin{flalign}
+        C(\Delta t) = \mathbb{E}\left[\eta_k \eta_k^T\right]
+        = \int_0^{\Delta t} e^{Ls}\, Q\, e^{L^T s}\, ds, \hspace{15pt} Q = BB^T
+        \label{eqvlcovariance}
+    \end{flalign}
+        }
+}
+\only<3>{
+    \beamereq{Van Loan Block Matrix}
+        {
+    \begin{flalign}
+        \Xi = \begin{pmatrix} L & Q \\ 0_{2n} & -L^T \end{pmatrix}, \hspace{15pt}
+        e^{\Xi \Delta t} = \begin{pmatrix} \Phi(\Delta t) & S(\Delta t) \\ 0_{2n} & \Phi^T(-\Delta t) \end{pmatrix}
+        \label{eqvlblock}
+    \end{flalign}
+    %
+    \begin{flalign}
+        \Phi(\Delta t) = e^{L\Delta t}, \hspace{15pt}
+        C(\Delta t) = S(\Delta t)\, \Phi^T(\Delta t)
+        \label{eqvlresult}
+    \end{flalign}
+        }
+    %
+    A \textit{single} matrix exponential gives both the propagator and the noise covariance.
+}
+\end{frame}
+%
+\section{Van Loan Covariance}
+%
+\begin{frame}[c]{Van Loan Covariance}
+\only<1>{
+    The noise acts as a force: $FF^T = 2T M\Gamma M^T$.
+    %
+    \beamereq{Short Time Step}
+        {
+    \begin{flalign}
+        C(\Delta t) \approx
+        \begin{pmatrix}
+            \frac{\Delta t^3}{3} FF^T & \frac{\Delta t^2}{2} FF^T \\[4pt]
+            \frac{\Delta t^2}{2} FF^T & \Delta t\, FF^T
+        \end{pmatrix}
+        \label{eqvlshorttime}
+    \end{flalign}
+        }
+    %
+    \begin{itemize}
+        \item The velocity block dominates, at order $\Delta t$.
+        \item Test: repeat one noisy step from the same initial state and compare the sample covariance with $C(\Delta t)$.
+    \end{itemize}
+}
+\only<2>{
+\begin{figure}[H]
+    \centering
+    \includesvg[height=0.72\textheight]{./images/van_loan_covariance.svg}
+    \captionsetup{font=footnotesize}
+    \caption{Velocity covariance, $10\times10$ lattice, $\Delta t = 0.1$, $10\,000$ samples.}
+    \label{figvlcovariance}
+\end{figure}
+}
+\end{frame}
+%
+\section{Frequencies of the Lattice Field}
+%
+\begin{frame}[c]{Frequencies of the Lattice Field}
+\only<1>{
+    Without noise, with uniform damping $\Gamma = \gamma I$ ($\gamma < 2$), each eigenmode $M e_k = a_k e_k$ is an independent damped oscillator.
+    %
+    \beamereq{Normal Modes}
+        {
+    \begin{flalign}
+        \ddot{x}_k + \gamma a_k \dot{x}_k + a_k^2 x_k = 0, \hspace{15pt}
+        \omega_k = a_k \sqrt{1 - \gamma^2/4}
+        \label{eqmodes}
+    \end{flalign}
+        }
+    %
+    \begin{itemize}
+        \item $M$ sets \textit{which} frequencies exist.
+        \item The initial condition sets which modes are excited: $c_k = \langle e_k, X(0)\rangle$.
+    \end{itemize}
+}
+\only<2>{
+    For a Gaussian of width $\sigma$, $|c_k|^2 \propto e^{-\sigma^2 k^2}$: only $|\mathbf{k}| \lesssim 1/\sigma$ is excited.
+    %
+    \beamereq{Mean Frequency Shift ($\gamma = 0$)}
+        {
+    \begin{flalign}
+        \langle\omega\rangle - \omega_{\min} \simeq
+        \frac{J}{\sigma^2} - \frac{J}{8\sigma^4} - 2J\left(\frac{\pi}{L+1}\right)^2
+        \label{eqmeanshift}
+    \end{flalign}
+        }
+    %
+    \begin{itemize}
+        \item $J/\sigma^2$: continuum, periodic lattice.
+        \item $J/8\sigma^4$: next order of the dispersion relation.
+        \item Last term: open boundaries raise $\omega_{\min}$.
+    \end{itemize}
+}
+\only<3>{
+    \centering
+    \footnotesize
+    $L = 40$, $J = 0.5$, $\epsilon = 0$, $\gamma = 0$, no noise, $\Delta t = 0.05$, $T_{\text{sim}} = 300$.
+    \vspace{6pt}
+
+    \begin{tabular}{c|cccc}
+        $\sigma$ & FFT & Exact modes & $J/\sigma^2$ & Full formula \\
+        \hline
+        2 & 0.11531 & 0.11531 & 0.1250 & 0.1152 \\
+        3 & 0.04892 & 0.04892 & 0.0556 & 0.0489 \\
+        4 & 0.02514 & 0.02514 & 0.0313 & 0.0251 \\
+        6 & 0.00798 & 0.00798 & 0.0139 & 0.0080 \\
+        8 & 0.00224 & 0.00224 & 0.0078 & 0.0019 \\
+    \end{tabular}
+}
+\only<4>{
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.8\linewidth]{./images/spectrum_sigma.svg}
+    \captionsetup{font=footnotesize}
+    \caption{A wider Gaussian gives a narrower spectrum; the edge stays at $\omega_{\min}$.}
+    \label{figspectrumsigma}
+\end{figure}
+}
+\only<5>{
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.7\linewidth]{./images/mean_shift_sigma.svg}
+    \captionsetup{font=footnotesize}
+    \caption{Mean frequency shift versus $1/\sigma^2$.}
+    \label{figmeanshift}
+\end{figure}
+}
+\only<6>{
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.75\linewidth]{./images/spectrum_sites.svg}
+    \captionsetup{font=footnotesize}
+    \caption{$\sigma = 4$: all sites share the same peaks, only the amplitudes differ.}
+    \label{figspectrumsites}
+\end{figure}
+}
+\only<7>{
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.65\linewidth]{./images/mean_shift_defect.svg}
+    \captionsetup{font=footnotesize}
+    \caption{With an energy point, the modes change and the $1/\sigma^2$ law no longer holds.}
+    \label{figmeanshiftdefect}
+\end{figure}
+}
+\end{frame}
 \begin{frame}
 \begin{center}
 
