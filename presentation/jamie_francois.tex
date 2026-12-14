@@ -50,6 +50,11 @@
     %
     \begin{flalign}
         \Phi(\Delta t) = e^{L\Delta t}, \hspace{15pt}
+        S(\Delta t) = \int_0^{\Delta t} e^{L(\Delta t - s)}\, Q\, e^{-L^T s}\, ds
+        \label{eqvlS}
+    \end{flalign}
+    %
+    \begin{flalign}
         C(\Delta t) = S(\Delta t)\, \Phi^T(\Delta t)
         \label{eqvlresult}
     \end{flalign}
@@ -85,7 +90,7 @@
 \only<2>{
 \begin{figure}[H]
     \centering
-    \includesvg[height=0.72\textheight]{./images/van_loan_covariance.svg}
+    \includegraphics[height=0.72\textheight]{./images/van_loan_covariance.png}
     \captionsetup{font=footnotesize}
     \caption{Velocity covariance, $10\times10$ lattice, $\Delta t = 0.1$, $10\,000$ samples.}
     \label{figvlcovariance}
@@ -106,17 +111,81 @@
         \omega_k = a_k \sqrt{1 - \gamma^2/4}
         \label{eqmodes}
     \end{flalign}
+    %
+    \begin{flalign}
+        a_k = -\mu - \epsilon - 2J(\cos k_x + \cos k_y)
+        \label{eqak}
+    \end{flalign}
+    (uniform $\epsilon$, periodic lattice)
         }
     %
     \begin{itemize}
         \item $M$ sets \textit{which} frequencies exist.
-        \item The initial condition sets which modes are excited: $c_k = \langle e_k, X(0)\rangle$.
+        \item The initial condition sets which modes are excited.
     \end{itemize}
 }
 \only<2>{
-    For a Gaussian of width $\sigma$, $|c_k|^2 \propto e^{-\sigma^2 k^2}$: only $|\mathbf{k}| \lesssim 1/\sigma$ is excited.
+    \beamereq{Initial Condition}
+        {
+    \begin{flalign}
+        X(t=0) = \sum_k c_k e_k, \hspace{15pt} c_k = \langle e_k, X(0)\rangle
+        \label{eqinitialmodes}
+    \end{flalign}
+        }
     %
-    \beamereq{Mean Frequency Shift ($\gamma = 0$)}
+    \beamereq{Gaussian Case}
+        {
+    \begin{flalign}
+        X(\mathbf{r}, 0) \propto e^{-r^2/2\sigma^2}
+        \hspace{10pt} \Longrightarrow \hspace{10pt}
+        c_k \propto e^{-\sigma^2 k^2/2}
+        \label{eqgaussian}
+    \end{flalign}
+        }
+    %
+    Only the modes with $|\mathbf{k}| \lesssim 1/\sigma$ are significantly excited.
+}
+\only<3>{
+    \beamereq{Taylor Expansion of $a_k$ (small $k$)}
+        {
+    \begin{flalign}
+        \cos k_i \simeq 1 - \frac{k_i^2}{2} + \frac{k_i^4}{24}
+        \label{eqcos}
+    \end{flalign}
+    %
+    \begin{flalign}
+        a_k \simeq a_0 + Jk^2 - \frac{J}{12}\left(k_x^4 + k_y^4\right),
+        \hspace{15pt} a_0 = -\mu - \epsilon - 4J
+        \label{eqtaylor}
+    \end{flalign}
+        }
+}
+\only<4>{
+    \beamereq{Power-Weighted Average ($\gamma = 0$, $\omega_k = a_k$)}
+        {
+    \begin{flalign}
+        \langle\omega\rangle = \frac{\sum_k |c_k|^2 \omega_k}{\sum_k |c_k|^2},
+        \hspace{15pt} |c_k|^2 \propto e^{-\sigma^2 k^2}
+        \label{eqaverage}
+    \end{flalign}
+        }
+    %
+    Each $k_i$ is Gaussian with variance $1/2\sigma^2$, so
+    %
+    \begin{flalign*}
+        \langle k^2 \rangle = \frac{1}{\sigma^2}, \hspace{15pt}
+        \langle k_x^4 + k_y^4 \rangle = \frac{3}{2\sigma^4}, \hspace{15pt}
+        \langle\omega\rangle - a_0 \simeq \frac{J}{\sigma^2} - \frac{J}{8\sigma^4}
+    \end{flalign*}
+}
+\only<5>{
+    Open boundaries: $k_i = \frac{n_i \pi}{L+1}$ with $n_i \geq 1$, so
+    %
+    \begin{flalign*}
+        \omega_{\min} - a_0 = 4J\left(1 - \cos\frac{\pi}{L+1}\right) \simeq 2J\left(\frac{\pi}{L+1}\right)^2
+    \end{flalign*}
+    %
+    \beamereq{Mean Frequency Shift}
         {
     \begin{flalign}
         \langle\omega\rangle - \omega_{\min} \simeq
@@ -124,40 +193,48 @@
         \label{eqmeanshift}
     \end{flalign}
         }
-    %
-    \begin{itemize}
-        \item $J/\sigma^2$: continuum, periodic lattice.
-        \item $J/8\sigma^4$: next order of the dispersion relation.
-        \item Last term: open boundaries raise $\omega_{\min}$.
-    \end{itemize}
 }
-
-\only<3>{
+\only<6>{
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{./images/spectra_vs_sigma.png}
+    \includegraphics[width=0.8\linewidth,height=0.55\textheight,keepaspectratio]{./images/spectra_vs_sigma.png}
     \captionsetup{font=footnotesize}
     \caption{A wider Gaussian gives a narrower spectrum; the edge stays at $\omega_{\min}$.}
     \label{figspectrumsigma}
 \end{figure}
+\footnotesize
+\begin{itemize}
+    \item Small $\sigma$: many $k$ excited, long high-frequency tail.
+    \item Large $\sigma$: power concentrated near the lowest frequency.
+\end{itemize}
 }
-\only<4>{
+\only<7>{
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\linewidth]{./images/shift_vs_sigma.png}
+    \includegraphics[width=0.7\linewidth,height=0.55\textheight,keepaspectratio]{./images/shift_vs_sigma.png}
     \captionsetup{font=footnotesize}
     \caption{Mean frequency shift versus $1/\sigma^2$.}
     \label{figmeanshift}
 \end{figure}
+\footnotesize
+\begin{itemize}
+    \item The FFT of the simulation matches the eigenvalues of $M$.
+    \item The full formula, with the boundary term, reproduces the points.
+\end{itemize}
 }
-\only<5>{
+\only<8>{
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.65\linewidth]{./images/shift_vs_sigma_with_energy.png}
+    \includegraphics[width=0.65\linewidth,height=0.55\textheight,keepaspectratio]{./images/shift_vs_sigma_with_energy.png}
     \captionsetup{font=footnotesize}
     \caption{With an energy point, the modes change and the $1/\sigma^2$ law no longer holds.}
     \label{figmeanshiftdefect}
 \end{figure}
+\footnotesize
+\begin{itemize}
+    \item The shift levels off near $0.08$ for wide Gaussians.
+    \item FFT and eigenvalues of $M$ still agree: only the uniform-lattice formula fails.
+\end{itemize}
 }
 \end{frame}
 \begin{frame}
