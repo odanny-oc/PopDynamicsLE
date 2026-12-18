@@ -68,7 +68,7 @@ def site_average(lattice : Lattice_site, index: int = -1) -> np.ndarray :
     """
     L = lattice.lat_size
     dt = lattice.dt
-    time_series = abs(np.asarray(lattice.time_series)) #shape = (time/dt, L*L)
+    time_series = abs(np.asarray(lattice.time_series))**2 #shape = (time/dt, L*L)
     
     lat_points_average = time_series[index:].mean(axis=0)
     

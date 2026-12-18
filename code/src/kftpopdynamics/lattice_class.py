@@ -242,7 +242,7 @@ class Lattice_site:
         Plot position on L x L lattice grid
         """
 
-        pos_lat = np.abs(self.pos.reshape(self.lat_size, self.lat_size))
+        pos_lat = np.abs(self.pos.reshape(self.lat_size, self.lat_size))**2
 
         ax.set_xlabel(r"$X$")
 
@@ -250,7 +250,7 @@ class Lattice_site:
 
         im = ax.imshow(pos_lat, origin="lower")
 
-        cbar = ax.figure.colorbar(im, ax=ax, label="$|X|$")
+        cbar = ax.figure.colorbar(im, ax=ax, label="$|X|^2$")
 
         ax.legend(handles=[Line2D([], [], linestyle="none",
                           label=r"$\sum_i X_i = $" + f"{pos_lat.sum():.2f}")])
@@ -309,7 +309,7 @@ class Lattice_site:
         self.time_series = []
         method(time, time_step)
 
-        abs_values = np.abs(self.time_series).reshape(-1, L , L)
+        abs_values = np.abs(self.time_series).reshape(-1, L , L)**2
 
         # Figure
         fig, ax = plt.subplots(figsize=(5,5))
@@ -317,7 +317,7 @@ class Lattice_site:
         ax.set_title(f"{self.lat_points} Sites, Time = {time}")
 
         im = ax.imshow(abs_values[0], origin='lower', vmin = 0, vmax = np.percentile(abs_values, 99.5))
-        cbar = fig.colorbar(im, ax=ax, label="X")
+        cbar = fig.colorbar(im, ax=ax, label="$|X|^2$")
         ax.set_ylabel("Y")
         
         # Playback
@@ -329,7 +329,7 @@ class Lattice_site:
         def update_data(frame, method: Callable = method):
             im.set_data(abs_values[frame])
             ax.set_title(f"{self.lat_points} Sites, Time = {(0 + time_step * frame):.2f}")
-            ax.set_xlabel(r"$\sum_i |X_i| = $" + f"{abs(self.time_series[frame]).sum():.2f}")
+            ax.set_xlabel(r"$\sum_i |X_i|^2 = $" + f"{abs(self.time_series[frame]).sum():.2f}")
             return (im,)
 
         ani = FuncAnimation(
@@ -360,7 +360,7 @@ class Lattice_site:
 
         method(time, time_step)
 
-        abs_values = np.abs(self.time_series).reshape(-1, L , L)
+        abs_values = np.abs(self.time_series).reshape(-1, L , L)**2
 
         # Figure
         fig, (ax_lat, ax_sum) = plt.subplots(nrows = 1, ncols = 2, figsize=(15, 8))
@@ -380,7 +380,7 @@ class Lattice_site:
 
         ax_lat.set_ylabel("Y")
         ax_sum.set_xlabel('t')
-        ax_sum.set_ylabel(r"$\sum_i |X_i|$")
+        ax_sum.set_ylabel(r"$\sum_i |X_i|^2$")
         ax_sum.set_title("Sum evolution")
         ax_sum.grid(True)
 
@@ -392,7 +392,7 @@ class Lattice_site:
 
         def update_data(frame, method: Callable = method):
             im.set_data(abs_values[frame])
-            ax_lat.set_xlabel(r"$\sum_i |X_i| = $" + f"{sums[frame]:.2f}")
+            ax_lat.set_xlabel(r"$\sum_i |X_i|^2 = $" + f"{sums[frame]:.2f}")
 
             line.set_data(times[:frame], sums[:frame])
             
