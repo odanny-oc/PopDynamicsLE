@@ -60,4 +60,4 @@ individual directories explain their context and the related notebooks.
 | <img src="report/images/van_loan_covariance.svg" alt="Measured and exact one-step noise covariance" width="600"> | <img src="report/images/spectra_vs_sigma.png" alt="Power spectra for several Gaussian widths" width="600"> |
 
 For a complete image catalogue and descriptions, see
-[`report/images/README.md`](report/images/README.md).
+[`report/numerical_physics_report.pdf`](report/numerical_physics_report.pdf).
